@@ -46,7 +46,8 @@ class MapRenderer {
     private deferredUpdate = false;
 
     private sized = false;
-    private fitted = false;
+    // Until the user pans or zooms, an interactive map keeps fitting itself to its container and to map updates
+    private userMoved = false;
     private frame = 0;
     private destroyed = false;
 
@@ -75,7 +76,7 @@ class MapRenderer {
         this.rawMap = rawMap;
         this.paletteMode = paletteMode;
 
-        if (!this.interactive || !this.fitted) {
+        if (!this.userMoved) {
             this.fitToMap();
         }
 
@@ -168,7 +169,7 @@ class MapRenderer {
             return;
         }
 
-        if (this.interactive && this.fitted) {
+        if (this.userMoved) {
             this.ctxWrapper.setTransform(a, b, c, d, e, f);
         } else {
             this.fitToMap();
@@ -211,8 +212,6 @@ class MapRenderer {
         );
         this.ctxWrapper.scale(scale, scale);
         this.ctxWrapper.translate(-box.minX, -box.minY);
-
-        this.fitted = true;
     }
 
     private requestDraw(): void {
@@ -373,6 +372,7 @@ class MapRenderer {
         const {x, y} = this.relativeToCanvas(clientX, clientY);
         const pt = this.ctxWrapper.mapPointToCurrentTransform(x, y);
 
+        this.userMoved = true;
         this.ctxWrapper.translate(pt.x - this.dragStart.x, pt.y - this.dragStart.y);
         this.requestDraw();
     }
@@ -423,6 +423,7 @@ class MapRenderer {
             this.flushDeferredUpdate();
         }, SCROLL_SETTLE_MS);
 
+        this.userMoved = true;
         const scaledPixels = evt.deltaY * SCROLL_ZOOM_PER_PIXEL;
         const factor = clampMapScalingFactorFactor(
             this.ctxWrapper.getScaleFactor().scaleX,

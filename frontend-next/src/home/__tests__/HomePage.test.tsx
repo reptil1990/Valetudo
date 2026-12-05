@@ -12,6 +12,7 @@ import {
     usePresetSelectionsQuery,
     useRobotAttributeQuery,
     useRobotInformationQuery,
+    useRobotMapQuery,
     useRobotStatusQuery,
     useTimerInfoQuery,
     useValetudoCustomizationsQuery,
@@ -29,16 +30,26 @@ vi.mock("@api/hooks", async importOriginal => {
         usePresetSelectionsQuery: vi.fn(),
         useRobotAttributeQuery: vi.fn(),
         useRobotInformationQuery: vi.fn(),
+        useRobotMapQuery: vi.fn(),
         useRobotStatusQuery: vi.fn(),
         useTimerInfoQuery: vi.fn(),
         useValetudoCustomizationsQuery: vi.fn(),
     };
 });
 
-vi.mock("../../map/MapView", () => {
+// Like the real MapView, the stub offers a Retry button when the map query failed
+vi.mock("../../map/MapView", async () => {
+    const hooks = await import("@api/hooks");
+
     return {
         default: ({interactive}: { interactive?: boolean }) => {
-            return <div data-testid="map-view" data-interactive={interactive ? "true" : "false"}/>;
+            const {isError} = hooks.useRobotMapQuery();
+
+            return (
+                <div data-testid="map-view" data-interactive={interactive ? "true" : "false"}>
+                    {isError && <button type="button">Retry map</button>}
+                </div>
+            );
         },
     };
 });
@@ -87,6 +98,7 @@ interface Fixture {
     timers?: TimerInformation;
     statistics?: { type: string, value: number }[];
     basicPending?: string;
+    mapError?: boolean;
 }
 
 const basicMutate = vi.fn();
@@ -138,6 +150,7 @@ const renderHome = (fixture: Fixture): void => {
     vi.mocked(useTimerInfoQuery).mockReturnValue(queryResult(fixture.timers ?? {}));
     vi.mocked(useCurrentStatisticsQuery).mockReturnValue(queryResult(fixture.statistics ?? []));
     vi.mocked(useValetudoCustomizationsQuery).mockReturnValue(queryResult({friendlyName: "Robi"}));
+    vi.mocked(useRobotMapQuery).mockReturnValue(queryResult(fixture.mapError ? undefined : {}, fixture.mapError ?? false));
 
     const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
     queryClient.setQueryData(["capabilities"], fixture.capabilities);
@@ -377,6 +390,14 @@ describe("HomePage", () => {
         const link = screen.getByRole("link", {name: "Open map"});
         expect(link).toHaveAttribute("href", "../#/");
         expect(within(link).getByTestId("map-view")).toHaveAttribute("data-interactive", "false");
+    });
+
+    it("never puts the map's Retry button inside a link", () => {
+        renderHome({capabilities: S5_CAPABILITIES, attributes: baseAttributes(statusAttribute("docked")), mapError: true});
+
+        expect(screen.getByRole("button", {name: "Retry map"})).toBeInTheDocument();
+        expect(document.querySelectorAll("a button")).toHaveLength(0);
+        expect(screen.getByTestId("dashboard-grid").children).toHaveLength(5);
     });
 
     it("puts an interactive map in its own column on desktop", () => {
