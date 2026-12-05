@@ -9,6 +9,7 @@
 
 - **Mova V50 Ultra:** Added the "Fan Speed Turbo" quirk (one-time higher suction power), already available upstream for the X40/L40/P10.
 - **Webserver:** Optional HTTPS server (`webserver.https` in the config, disabled by default) running alongside plain HTTP. `util/generate_https_cert.ps1` creates a local CA and a matching robot certificate.
+- **UI:** New "Gyro" input mode for manual control: hold the button and tilt the phone to drive. Requires HTTPS (see above); the phone's orientation when pressing the button is used as neutral position.
 - **UI:** Removed the "AI Assistant" (ELIZA chatbot easter egg) including its menu entry, help text and the `eliza-as-promised` dependency.
 
 Everything below is the original upstream README.

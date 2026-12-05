@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 
-export type InputMode = "joystick" | "dpad" | "keyboard";
+export type InputMode = "joystick" | "dpad" | "keyboard" | "gyro";
 
 export interface VirtualControllerState {
     velocity: number;

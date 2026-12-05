@@ -30,6 +30,7 @@ import { MovementSampler } from "./manual_control/MovementSampler";
 import { InputModeToggle } from "./manual_control/InputModeToggle";
 import { KeyboardInput } from "./manual_control/KeyboardInput";
 import { DPadInput } from "./manual_control/DPadInput";
+import { GyroInput } from "./manual_control/GyroInput";
 import { ControllerVisual } from "./manual_control/ControllerVisual";
 
 function ModeSwitchReset({ mode }: { mode: InputMode }) {
@@ -126,6 +127,7 @@ const HighResolutionMovementControls = () => {
                         <KeyboardInput enabled={controlsEnabled} highResSupported={true} />
                     )}
                     {inputMode === "dpad" && <DPadInput enabled={controlsEnabled} />}
+                    {inputMode === "gyro" && <GyroInput enabled={controlsEnabled} />}
                 </Box>
             </VirtualControllerProvider>
         </Box>
@@ -180,6 +182,7 @@ const StandardMovementControls = () => {
                         <KeyboardInput enabled={controlsEnabled} highResSupported={false} />
                     )}
                     {inputMode === "dpad" && <DPadInput enabled={controlsEnabled} />}
+                    {inputMode === "gyro" && <GyroInput enabled={controlsEnabled} />}
                 </Box>
             </VirtualControllerProvider>
         </Box>
