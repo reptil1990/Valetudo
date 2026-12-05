@@ -65,15 +65,19 @@ $cert = Join-Path $OutputDirectory 'cert.pem'
 $caConf = Join-Path $OutputDirectory 'ca.cnf'
 $certConf = Join-Path $OutputDirectory 'cert.cnf'
 
+# Not a valid hostname on purpose: a hostname-like CN would be checked against the CA's DNS name constraints
+$commonName = 'Valetudo Robot'
+
+# Without a DNS constraint the CA could vouch for any domain, and Windows rejects a DNS constraint
+# when the certificate carries no DNS name at all. A reserved .invalid name satisfies both.
+if ($Hostname.Count -eq 0) {
+    $Hostname = @('valetudo.invalid')
+}
+
 if (-not ((Test-Path $caKey) -and (Test-Path $caPem))) {
     # Name constraints keep the CA installed on phones from being able to vouch for any other site.
-    # Without a hostname, "invalid" is permitted so that no real DNS name is left unconstrained.
     $permitted = @($IpAddress | ForEach-Object { "permitted;IP:$_/255.255.255.255" })
-    if ($Hostname.Count -gt 0) {
-        $permitted += @($Hostname | ForEach-Object { "permitted;DNS:$_" })
-    } else {
-        $permitted += 'permitted;DNS:invalid'
-    }
+    $permitted += @($Hostname | ForEach-Object { "permitted;DNS:$_" })
 
     Set-Content -Path $caConf -Encoding Ascii -Value @(
         '[req]'
@@ -106,8 +110,6 @@ for ($i = 0; $i -lt $Hostname.Count; $i++) {
     $altNames += "DNS.$($i + 1) = $($Hostname[$i])"
 }
 
-$commonName = if ($Hostname.Count -gt 0) { $Hostname[0] } else { $IpAddress[0] }
-
 Set-Content -Path $certConf -Encoding Ascii -Value (@(
     '[req]'
     'distinguished_name = dn'
@@ -132,4 +134,4 @@ Invoke-OpenSsl @('x509', '-req', '-in', $csr, '-CA', $caPem, '-CAkey', $caKey, '
 Remove-Item $csr, $caConf, $certConf -ErrorAction SilentlyContinue
 
 Write-Output "Created robot certificate: $cert"
-Write-Output "Copy cert.pem and key.pem to /data/valetudo_https/ on the robot and install ca.crt on your devices."
+Write-Output "Copy cert.pem and key.pem to the robot (path set in webserver.https of the Valetudo config) and install ca.crt on your devices."
