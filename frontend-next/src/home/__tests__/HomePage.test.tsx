@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     useBasicControlMutation,
@@ -158,9 +159,11 @@ const renderHome = (fixture: Fixture): void => {
     render(
         <QueryClientProvider client={queryClient}>
             <CapabilitiesProvider>
-                <div style={{width: "320px"}} data-testid="viewport">
-                    <HomePage/>
-                </div>
+                <MemoryRouter>
+                    <div style={{width: "320px"}} data-testid="viewport">
+                        <HomePage/>
+                    </div>
+                </MemoryRouter>
             </CapabilitiesProvider>
         </QueryClientProvider>
     );
@@ -384,11 +387,11 @@ describe("HomePage", () => {
         expect(screen.getByText("No timers")).toBeInTheDocument();
     });
 
-    it("links the whole map tile to the classic map on phones", () => {
+    it("links the whole map tile to the live map on phones", () => {
         renderHome({capabilities: S5_CAPABILITIES, attributes: baseAttributes(statusAttribute("docked"))});
 
         const link = screen.getByRole("link", {name: "Open map"});
-        expect(link).toHaveAttribute("href", "../#/");
+        expect(link).toHaveAttribute("href", "/map");
         expect(within(link).getByTestId("map-view")).toHaveAttribute("data-interactive", "false");
     });
 
@@ -407,7 +410,7 @@ describe("HomePage", () => {
         const map = screen.getByTestId("map-view");
         expect(map).toHaveAttribute("data-interactive", "true");
         expect(map.closest("a")).toBeNull();
-        expect(screen.getByRole("link", {name: "Open map"})).toHaveAttribute("href", "../#/");
+        expect(screen.getByRole("link", {name: "Open map"})).toHaveAttribute("href", "/map");
         expect(within(screen.getByTestId("dashboard-grid")).queryByTestId("map-view")).not.toBeInTheDocument();
         // Status, fan speed, water usage, timer
         expect(screen.getByTestId("dashboard-grid").children).toHaveLength(4);

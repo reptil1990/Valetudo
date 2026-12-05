@@ -1,9 +1,9 @@
 import { useRobotMapQuery } from "@api/hooks";
 import React from "react";
+import { Link } from "react-router-dom";
 import { Icon, Tile } from "../components";
 import { cx } from "../components/cx";
 import MapView from "../map/MapView";
-import { ClassicLink } from "../shell/ClassicLink";
 import styles from "./dashboard.module.css";
 
 export const MapTile = ({desktop = false}: { desktop?: boolean }): React.ReactElement => {
@@ -15,10 +15,10 @@ export const MapTile = ({desktop = false}: { desktop?: boolean }): React.ReactEl
             <section className={styles.mapPanel} aria-label="Map">
                 <div className={styles.mapHeader}>
                     <span className={styles.mapLabel}>Map</span>
-                    <ClassicLink to="/" className={styles.openMap}>
+                    <Link to="/map" className={styles.openMap}>
                         <Icon name="expand" size={18}/>
                         Open map
-                    </ClassicLink>
+                    </Link>
                 </div>
                 <div className={styles.mapArea}>
                     <MapView interactive/>
@@ -41,8 +41,8 @@ export const MapTile = ({desktop = false}: { desktop?: boolean }): React.ReactEl
     }
 
     return (
-        <ClassicLink to="/" aria-label="Open map" className={cx(styles.tileLink, styles.span2)}>
+        <Link to="/map" aria-label="Open map" className={cx(styles.tileLink, styles.span2)}>
             {tile}
-        </ClassicLink>
+        </Link>
     );
 };

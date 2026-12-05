@@ -1,0 +1,38 @@
+.bar {
+    composes: surface from "../../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    width: 100%;
+    padding: var(--sp-2);
+    border-radius: 28px;
+    pointer-events: auto;
+}
+
+/* The primary action comes last and takes the rest of the row, or a row of its own when space runs out */
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.buttons > :last-child {
+    flex: 1 0 auto;
+}
+
+.hint,
+.error {
+    padding: 0 var(--sp-2);
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.error {
+    flex: 1 1 160px;
+    color: var(--text);
+}
+
+.stepper {
+    font-variant-numeric: tabular-nums;
+}

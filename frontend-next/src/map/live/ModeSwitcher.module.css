@@ -1,0 +1,14 @@
+.capsule {
+    composes: surface from "../../design/glass.module.css";
+    min-width: 0;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    pointer-events: auto;
+}
+
+/* The capsule already is the glass track */
+.control {
+    background: transparent;
+    border: 0;
+    padding: 0;
+}

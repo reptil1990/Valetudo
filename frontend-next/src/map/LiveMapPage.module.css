@@ -1,13 +1,107 @@
-/* Fills the viewport inside the shell's padding (phone: tab bar clearance) */
+/*
+ * Phone: the map bleeds over the shell's padding to fill the whole screen; the tab bar floats on top.
+ * The negative margins mirror AppShell's phone padding.
+ */
 .page {
-    height: calc(100vh - var(--sp-4) - 100px - env(safe-area-inset-bottom, 0px));
-    height: calc(100dvh - var(--sp-4) - 100px - env(safe-area-inset-bottom, 0px));
-    min-height: 240px;
+    position: relative;
+    isolation: isolate;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 320px;
+    margin: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-3)) calc(-100px - env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+}
+
+.title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.map {
+    position: absolute;
+    inset: 0;
+}
+
+.loading {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+}
+
+.message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+    text-align: center;
+    color: var(--text-muted);
+}
+
+/* The control rows let taps through to the map except on the controls themselves */
+.top,
+.bottom {
+    position: absolute;
+    left: var(--sp-3);
+    right: var(--sp-3);
+    z-index: 1;
+    display: flex;
+    gap: var(--sp-2);
+    pointer-events: none;
+}
+
+.top {
+    top: calc(var(--sp-3) + env(safe-area-inset-top, 0px));
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.top > :first-child {
+    flex: 0 1 360px;
+}
+
+.top > :last-child {
+    flex: none;
+    margin-left: auto;
+}
+
+/* Clear of the floating tab bar: its offset, its 66 px height and a gap */
+.bottom {
+    bottom: calc(var(--sp-3) + 66px + var(--sp-2) + env(safe-area-inset-bottom, 0px));
+    justify-content: center;
+}
+
+.bottom > * {
+    max-width: 560px;
 }
 
 @media (min-width: 750px) {
     .page {
         height: calc(100vh - 2 * var(--sp-5));
         height: calc(100dvh - 2 * var(--sp-5));
+        min-height: 360px;
+        margin: 0;
+        border-radius: var(--radius-tile);
+    }
+
+    .top,
+    .bottom {
+        left: var(--sp-4);
+        right: var(--sp-4);
+    }
+
+    .top {
+        top: var(--sp-4);
+    }
+
+    .bottom {
+        bottom: var(--sp-4);
     }
 }

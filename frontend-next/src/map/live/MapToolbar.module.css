@@ -1,0 +1,32 @@
+.toolbar {
+    composes: surface from "../../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    pointer-events: auto;
+}
+
+.link {
+    composes: button glass md iconOnly from "../../components/CapsuleButton.module.css";
+}
+
+/* The capsule is the glass; its buttons only light up on hover */
+.toolbar .button,
+.toolbar .link {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.toolbar .button:hover:not(:disabled),
+.toolbar .link:hover {
+    background: var(--control-fill-active);
+}
+
+@media (min-width: 750px) {
+    .toolbar {
+        flex-direction: row;
+    }
+}
