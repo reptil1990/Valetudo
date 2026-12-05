@@ -1,0 +1,103 @@
+.actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+}
+
+.hint {
+    max-width: 100%;
+    padding: 0 var(--sp-2);
+    font-size: 14px;
+    color: var(--text-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2);
+    max-width: 100%;
+}
+
+/* Long room names must shrink with the bar instead of widening it */
+.buttons > button {
+    max-width: 100%;
+}
+
+.sheetText {
+    margin-bottom: var(--sp-4);
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.sheetButtons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--sp-2);
+    margin-top: var(--sp-4);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* 16px keeps iOS from zooming into the field */
+.input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--control-border);
+    border-radius: 12px;
+    background: var(--control-fill);
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--text);
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 44px;
+    padding: 0 var(--sp-2);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.option:hover {
+    background: var(--control-fill);
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.option input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+}

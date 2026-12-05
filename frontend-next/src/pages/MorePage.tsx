@@ -1,6 +1,7 @@
 import { useDuststreamingConfigurationQuery } from "@api/hooks";
 import { Capability } from "@api/types";
 import React from "react";
+import { Link } from "react-router-dom";
 import { SegmentedControl, SegmentedControlOption } from "../components";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
 import { ClassicLink } from "../shell/ClassicLink";
@@ -11,6 +12,8 @@ import pageStyles from "./Page.module.css";
 interface Destination {
     to: string;
     label: string;
+    /** A page of this UI instead of the classic one */
+    internal?: boolean;
     requires?: { capabilities: Capability[], type: "allof" | "anyof" };
 }
 
@@ -37,6 +40,20 @@ const groups: Group[] = [
     {
         title: "Options",
         entries: [
+            {
+                to: "/map/edit",
+                label: "Edit map",
+                internal: true,
+                requires: {
+                    capabilities: [
+                        Capability.MapSegmentEdit,
+                        Capability.MapSegmentRename,
+                        Capability.CombinedVirtualRestrictions,
+                        Capability.MapAnnotations,
+                    ],
+                    type: "anyof",
+                },
+            },
             {
                 to: "/options/map_management",
                 label: "Map",
@@ -145,7 +162,11 @@ const MorePage = (): React.ReactElement => {
                             <ul className={styles.list}>
                                 {entries.map(entry => (
                                     <li key={entry.to}>
-                                        <ClassicLink to={entry.to} className={styles.row}>{entry.label}</ClassicLink>
+                                        {entry.internal ? (
+                                            <Link to={entry.to} className={styles.row}>{entry.label}</Link>
+                                        ) : (
+                                            <ClassicLink to={entry.to} className={styles.row}>{entry.label}</ClassicLink>
+                                        )}
                                     </li>
                                 ))}
                             </ul>

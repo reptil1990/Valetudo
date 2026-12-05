@@ -1,0 +1,11 @@
+/* Tighter segments so "Restrictions" and "Annotations" fit side by side on a 320px phone */
+.switcher > button {
+    padding: 0 var(--sp-2);
+    font-size: 13px;
+}
+
+@media (min-width: 400px) {
+    .switcher > button {
+        font-size: 14px;
+    }
+}
