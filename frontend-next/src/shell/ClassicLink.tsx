@@ -8,9 +8,10 @@ export const classicUrl = (hashPath: string): string => {
 export interface ClassicLinkProps {
     to: string;
     className?: string;
+    "aria-label"?: string;
     children: React.ReactNode;
 }
 
-export const ClassicLink = ({to, className, children}: ClassicLinkProps): React.ReactElement => {
-    return <a href={classicUrl(to)} className={className}>{children}</a>;
+export const ClassicLink = ({to, className, "aria-label": ariaLabel, children}: ClassicLinkProps): React.ReactElement => {
+    return <a href={classicUrl(to)} className={className} aria-label={ariaLabel}>{children}</a>;
 };

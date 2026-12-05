@@ -15,6 +15,13 @@ vi.mock("@api/client", async importOriginal => {
     };
 });
 
+// The dashboard has its own tests; here it only has to show that the home route rendered
+vi.mock("../../pages/HomePage", () => {
+    return {
+        default: () => <p>Home dashboard</p>,
+    };
+});
+
 const renderApp = (path: string): void => {
     window.location.hash = `#${path}`;
     const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
@@ -42,7 +49,7 @@ describe("AppShell", () => {
 
     it("leaves desktop destinations out of the phone tab bar", async () => {
         renderApp("/");
-        expect(await screen.findByText("Dashboard coming soon")).toBeInTheDocument();
+        expect(await screen.findByText("Home dashboard")).toBeInTheDocument();
         expect(screen.queryByRole("link", {name: "Timers"})).not.toBeInTheDocument();
     });
 
