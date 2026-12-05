@@ -1,0 +1,65 @@
+.toast {
+    composes: surface from "../design/glass.module.css";
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    max-width: 420px;
+    min-height: 52px;
+    padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);
+    border-radius: 18px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.dot {
+    flex-shrink: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--text-muted);
+}
+
+.success {
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+}
+
+.error {
+    background: var(--danger);
+    box-shadow: 0 0 8px var(--danger);
+}
+
+/* The focus ring colour is the accent tuned to stay visible on dark glass */
+.info {
+    background: var(--focus-ring);
+    box-shadow: 0 0 8px var(--focus-ring);
+}
+
+.message {
+    flex: 1;
+    min-width: 0;
+    padding: var(--sp-3) 0;
+    overflow-wrap: anywhere;
+}
+
+.dismiss {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.dismiss:hover {
+    background: var(--control-fill);
+    color: var(--text);
+}

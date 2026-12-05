@@ -1,0 +1,73 @@
+.tile {
+    composes: surface from "../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+    margin: 0;
+    padding: var(--sp-4);
+    border-radius: var(--radius-tile);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.span2 {
+    grid-column: span 2;
+}
+
+.interactive {
+    cursor: pointer;
+    transition: transform 140ms ease;
+}
+
+.interactive:active {
+    transform: scale(0.98);
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: var(--control-fill-active);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.content {
+    display: block;
+    min-width: 0;
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.shortSkeleton {
+    width: 60%;
+}
+
+.error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-3);
+    font-weight: 600;
+}

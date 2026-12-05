@@ -1,18 +1,29 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 
-vi.mock("@api/client", () => {
-    return {
-        fetchValetudoVersionInformation: vi.fn().mockResolvedValue({release: "2026.10.0", commit: "abc"}),
-    };
-});
-
 describe("App", () => {
-    it("renders the heading and the Valetudo version", async () => {
+    afterEach(() => {
+        document.documentElement.removeAttribute("data-theme");
+    });
+
+    it("renders the component gallery", () => {
         render(<App/>);
 
-        expect(screen.getByRole("heading", {name: "Valetudo – New UI"})).toBeInTheDocument();
-        expect(await screen.findByText("Valetudo 2026.10.0")).toBeInTheDocument();
+        expect(screen.getByRole("heading", {name: "Components", level: 1})).toBeInTheDocument();
+    });
+
+    it("switches the theme attribute from the gallery", async () => {
+        const user = userEvent.setup();
+        render(<App/>);
+
+        expect(screen.getByRole("button", {name: "Dark"})).toHaveAttribute("aria-pressed", "true");
+
+        await user.click(screen.getByRole("button", {name: "Light"}));
+        expect(document.documentElement).toHaveAttribute("data-theme", "light");
+
+        await user.click(screen.getByRole("button", {name: "Dark"}));
+        expect(document.documentElement).toHaveAttribute("data-theme", "dark");
     });
 });
