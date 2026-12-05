@@ -24,7 +24,8 @@ accept contributions, so nothing here needs to be upstreamable.
 - Desktop: map is the large tile on the left and stays directly usable; the other tiles sit next
   to it. Navigation is a narrow glass rail on the left.
 - Light and dark mode, following the device setting, with a manual override (as today).
-- Feature parity with the old frontend before the old one is removed.
+- Feature parity with the old frontend. The old frontend is not removed: both UIs ship
+  permanently and the user chooses which one is the default (see stage 5).
 - UI language stays English.
 
 ## Non-goals
@@ -72,7 +73,9 @@ accept contributions, so nothing here needs to be upstreamable.
 - Style: glass tiles (mockup B). Reference: Apple Liquid Glass.
 - Home screen: tile dashboard (concept 2 of four shown).
 - Approach 3: new frontend, API layer and map computation reused.
-- Old frontend stays until the new one is complete.
+- Old frontend stays permanently as a selectable alternative; which UI is the default is an
+  option. Consequence accepted: MUI stays in the binary (~2.4 MB) and the old UI keeps
+  receiving upstream UI changes via merges.
 - "Rooms" is its own page (new compared to the old UI, an agreed exception to "no new features"):
   a list of all rooms with checkboxes and one start button ("Clean 2 rooms"), plus iteration
   count and custom order where the robot's segmentation capability supports them. It uses the
@@ -129,8 +132,13 @@ Each stage ends with a build that can be installed on the S5 and tested.
    all robot option pages.
 4. **Valetudo pages.** Timers, updater, log, system information, connectivity (Wi-Fi, MQTT, NTP,
    auth), help/about, provisioning page, welcome dialog.
-5. **Switch-over.** New UI becomes the only one, old frontend and MUI removed from the build,
-   README updated.
+5. **UI choice.** Both UIs stay in the product permanently (owner decision, 2026-12-05: some
+   people may prefer the old UI). A setting selects which UI is served at `/`; the other one
+   stays reachable at a fixed address and each UI links to the other. README updated.
+   Designer's call, to be confirmed when stage 5 is planned: the setting is stored in the
+   Valetudo config on the robot (`webserver.defaultUi: "classic" | "glass"`, default `classic`
+   until the new UI has parity), so it applies to every device; it is editable in both UIs'
+   options. Fixed addresses: `/classic/` and `/next/`.
 
 ## Left to the builder
 
