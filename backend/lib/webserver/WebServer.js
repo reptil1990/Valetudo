@@ -19,6 +19,7 @@ const ValetudoRouter = require("./ValetudoRouter");
 
 
 const fs = require("fs");
+const mountNextFrontend = require("./mountNextFrontend");
 const MQTTRouter = require("./MQTTRouter");
 const NetworkAdvertisementManagerRouter = require("./NetworkAdvertisementManagerRouter");
 const NTPClientRouter = require("./NTPClientRouter");
@@ -153,6 +154,7 @@ class WebServer {
 
         this.app.use("/_ssdp/", new SSDPRouter({config: this.config, robot: this.robot, valetudoHelper: this.valetudoHelper}).getRouter());
 
+        mountNextFrontend(this.app, path.join(__dirname, "../../..", "frontend-next/build"));
         this.app.use(express.static(path.join(__dirname, "../../..", "frontend/build")));
 
 

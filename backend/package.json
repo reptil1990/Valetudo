@@ -10,6 +10,7 @@
   "pkg": {
     "assets": [
       "../frontend/build",
+      "../frontend-next/build",
       "../build_metadata.json",
       "./lib/webserver/middlewares/res/egg_term.html",
       "../node_modules/swagger-ui-dist/swagger-ui.css",

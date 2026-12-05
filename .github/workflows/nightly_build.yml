@@ -38,6 +38,10 @@
                 'run': 'npm run build --workspace=frontend',
               },
               {
+                'name': 'Build Valetudo frontend-next',
+                'run': 'npm run build --workspace=frontend-next',
+              },
+              {
                 'name': 'Build Valetudo',
                 'run': 'npm run build --workspace=backend',
               },

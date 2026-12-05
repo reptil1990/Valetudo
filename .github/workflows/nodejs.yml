@@ -27,6 +27,7 @@
               { 'run': 'npm run ts-check --workspace={frontend,backend}' },
               { 'run': 'npm run lint --workspace={frontend,backend}' },
               { 'run': 'npm run build --workspace=frontend' },
+              { 'run': 'npm run build --workspace=frontend-next' },
               { 'run': 'npm run build --workspace=backend' },
               { 'run': 'npm test --workspace=backend', 'env': { 'CI': true } },
             ],

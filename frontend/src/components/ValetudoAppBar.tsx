@@ -35,6 +35,7 @@ import {
     Wysiwyg as SystemInformationIcon,
     Info as AboutIcon,
     Help as HelpIcon,
+    Preview as PreviewIcon,
     SvgIconComponent
 } from "@mui/icons-material";
 import {Link, useLocation} from "react-router-dom";
@@ -54,6 +55,7 @@ interface MenuEntry {
     title: string;
     menuIcon: SvgIconComponent;
     menuText: string;
+    plainLink?: boolean;
     requiredCapabilities?: {
         capabilities: Capability[];
         type: "allof" | "anyof"
@@ -303,6 +305,14 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
     },
     {
         kind: "MenuEntry",
+        route: "./next/",
+        title: "New UI (preview)",
+        menuIcon: PreviewIcon,
+        menuText: "New UI (preview)",
+        plainLink: true
+    },
+    {
+        kind: "MenuEntry",
         route: "/valetudo/help",
         title: "General Help",
         menuIcon: HelpIcon,
@@ -460,6 +470,21 @@ const ValetudoAppBar: React.FunctionComponent<{ paletteMode: PaletteMode, setPal
                                 }
 
                                 const ItemIcon = value.menuIcon;
+
+                                if (value.plainLink) {
+                                    return (
+                                        <ListItemButton
+                                            key={value.route}
+                                            component="a"
+                                            href={value.route}
+                                        >
+                                            <ListItemIcon>
+                                                <ItemIcon/>
+                                            </ListItemIcon>
+                                            <ListItemText primary={value.menuText}/>
+                                        </ListItemButton>
+                                    );
+                                }
 
                                 return (
                                     <ListItemButton
