@@ -1,0 +1,45 @@
+.chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    margin: 0;
+    padding: 6px var(--sp-3);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-pill);
+    background: var(--control-fill);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.interactive {
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.interactive:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.interactive:hover:not(:disabled, .selected) {
+    background: var(--control-fill-active);
+}
+
+.selected {
+    color: var(--accent-contrast);
+    background: var(--accent);
+    border-color: transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.interactive:disabled,
+.disabled {
+    cursor: default;
+    opacity: 0.5;
+}

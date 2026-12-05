@@ -1,0 +1,19 @@
+.skeleton {
+    width: 100%;
+    border-radius: 12px;
+    /* Neutral grey instead of the white control fill, which vanishes on light glass */
+    background:
+        linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%) 0 0 / 200% 100% no-repeat,
+        rgba(128, 134, 148, 0.24);
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    from {
+        background-position: 150% 0, 0 0;
+    }
+
+    to {
+        background-position: -50% 0, 0 0;
+    }
+}

@@ -1,0 +1,93 @@
+:root {
+    --radius-tile: 20px;
+    --radius-pill: 999px;
+    --blur: 16px;
+
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 24px;
+    --sp-6: 32px;
+
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+/* Dark is the default so the page looks right before data-theme is set */
+:root,
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #080b12;
+    /* Slightly deeper than mockup B so text keeps 4.5:1 even where a tile sits on a blob's centre */
+    --bg-blob-1: #1c449a;
+    --bg-blob-2: #662684;
+    --bg-blob-3: #0b6355;
+
+    --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06)), rgba(10, 14, 24, 0.35);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-highlight: rgba(255, 255, 255, 0.38);
+    --glass-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+
+    --text: #f2f5fa;
+    --text-muted: rgba(242, 245, 250, 0.8);
+
+    --accent: #0a6cf5;
+    --accent-contrast: #ffffff;
+    --ok: #5ef08a;
+    --warn: #ffb340;
+    --danger: #ff9a8f;
+
+    /* Background layer lists (use with `background`), tinted dark like the glass fill for the same contrast reason */
+    --control-fill: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)), rgba(10, 14, 24, 0.3);
+    --control-fill-active: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2)), rgba(10, 14, 24, 0.35);
+    --control-border: rgba(255, 255, 255, 0.16);
+    --focus-ring: #6cb6ff;
+    --scrim: rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --bg: #e9eef5;
+    --bg-blob-1: #a9d4ff;
+    --bg-blob-2: #d3bfff;
+    --bg-blob-3: #a8ecc9;
+
+    --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.34));
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-highlight: rgba(255, 255, 255, 0.95);
+    --glass-shadow: 0 8px 24px rgba(40, 60, 90, 0.18);
+
+    --text: #10141b;
+    --text-muted: #4a5465;
+
+    --accent: #0a6cf5;
+    --accent-contrast: #ffffff;
+    --ok: #0b6b27;
+    --warn: #954400;
+    --danger: #b00017;
+
+    --control-fill: rgba(255, 255, 255, 0.55);
+    --control-fill-active: rgba(255, 255, 255, 0.92);
+    --control-border: rgba(255, 255, 255, 0.8);
+    --focus-ring: #0a6cf5;
+    --scrim: rgba(20, 30, 50, 0.3);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root,
+    :root[data-theme="dark"] {
+        --blur: 0;
+        --glass-fill: #1b2130;
+        --control-fill: #2a3142;
+        --control-fill-active: #3a4357;
+    }
+
+    :root[data-theme="light"] {
+        --blur: 0;
+        --glass-fill: #ffffff;
+        --control-fill: #e6eaf0;
+        --control-fill-active: #ffffff;
+    }
+}
