@@ -1,5 +1,5 @@
 import {RawMapData} from "../api";
-import {PaletteMode} from "@mui/material";
+import {PaletteMode} from "./utils/types";
 import {PROCESS_LAYERS} from "./MapLayerManagerUtils";
 
 export class MapLayerManager {

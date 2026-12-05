@@ -1,5 +1,5 @@
 import {RawMapEntity, RawMapEntityType} from "../api";
-import {PaletteMode} from "@mui/material";
+import {PaletteMode} from "./utils/types";
 import {simplify} from "./utils/simplify_js";
 
 type PathDrawerOptions = {

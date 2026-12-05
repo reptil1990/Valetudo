@@ -14,6 +14,8 @@ export default defineConfig({
             "@api": fromHere("../frontend/src/api"),
             "@classic": fromHere("../frontend/src"),
         },
+        // Files imported from ../frontend would otherwise resolve these from frontend/node_modules
+        dedupe: ["react", "react-dom", "axios", "@tanstack/react-query"],
     },
     build: {
         outDir: "build",
