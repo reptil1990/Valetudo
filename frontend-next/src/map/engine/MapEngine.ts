@@ -32,6 +32,16 @@ export interface MapEngineEvents {
     "change": () => void;
 }
 
+/** What the map shows besides its layers; set by pages that need less than everything */
+export interface MapContent {
+    /** Entities that become map structures and markers. Default: all */
+    entityFilter?: (entity: RawMapEntity) => boolean;
+    /** Default: true */
+    segmentLabels?: boolean;
+    /** 0 hides the paths. Default: 1 */
+    pathOpacity?: number;
+}
+
 export interface MapEngineOptions {
     /** Without interaction the map ignores input and always fits itself to its canvas. Default: true */
     interactive?: boolean;
@@ -72,6 +82,7 @@ export class MapEngine {
     private selectedSegmentIds: string[] = [];
     private showSegmentOrder = false;
     private interactionMode: InteractionMode = "view";
+    private content: MapContent = {};
 
     // Updates are serialized because the layer canvas is cleared synchronously and refilled by the worker later
     private updateChain: Promise<void> = Promise.resolve();
@@ -153,6 +164,11 @@ export class MapEngine {
 
     getSelectedSegments(): string[] {
         return [...this.selectedSegmentIds];
+    }
+
+    setMapContent(content: MapContent): void {
+        this.content = {...content};
+        this.scheduleUpdate();
     }
 
     setInteractionMode(mode: InteractionMode): void {
@@ -276,26 +292,38 @@ export class MapEngine {
         const rawMap = this.rawMap!;
         const paletteMode = this.paletteMode;
         const selectedSegmentIds = this.selectedSegmentIds;
+        const {segmentLabels = true, pathOpacity = 1} = this.content;
+        const entities = this.visibleEntities(rawMap);
 
         this.runningUpdates++;
         this.updateChain = this.updateChain.then(async () => {
             this.layerManager.setSelectedSegmentIds(selectedSegmentIds);
             await this.layerManager.draw(rawMap, paletteMode);
 
-            const pathsImage = await PathDrawer.drawPaths({
-                pathMapEntities: rawMap.entities.filter(e => {
-                    return e.type === RawMapEntityType.Path || e.type === RawMapEntityType.PredictedPath;
-                }),
-                mapWidth: rawMap.size.x,
-                mapHeight: rawMap.size.y,
-                pixelSize: rawMap.pixelSize,
-                paletteMode: paletteMode,
-            });
+            const drawables: Array<CanvasImageSource> = [this.layerManager.getCanvas()];
 
-            this.drawables = [this.layerManager.getCanvas(), pathsImage];
+            if (pathOpacity > 0) {
+                drawables.push(await PathDrawer.drawPaths({
+                    pathMapEntities: rawMap.entities.filter(e => {
+                        return e.type === RawMapEntityType.Path || e.type === RawMapEntityType.PredictedPath;
+                    }),
+                    mapWidth: rawMap.size.x,
+                    mapHeight: rawMap.size.y,
+                    pixelSize: rawMap.pixelSize,
+                    paletteMode: paletteMode,
+                    ...(pathOpacity !== 1 ? {opacity: pathOpacity} : {}),
+                }));
+            }
+
+            this.drawables = drawables;
 
             // Only map structures are rebuilt; client structures belong to the user and survive map updates
-            this.structureManager.updateMapStructuresFromMapData(rawMap);
+            this.structureManager.updateMapStructuresFromMapData({...rawMap, entities: entities});
+            if (!segmentLabels) {
+                this.segmentLabels().forEach(label => {
+                    this.structureManager.removeMapStructure(label);
+                });
+            }
             this.applySegmentSelection();
         }).catch(() => {
             /* keep showing the previous drawables */
@@ -303,6 +331,12 @@ export class MapEngine {
             this.runningUpdates--;
             this.requestDraw();
         });
+    }
+
+    private visibleEntities(rawMap: RawMapData): RawMapEntity[] {
+        const filter = this.content.entityFilter;
+
+        return filter === undefined ? rawMap.entities : rawMap.entities.filter(filter);
     }
 
     private flushDeferredUpdate(): void {
@@ -464,7 +498,9 @@ export class MapEngine {
 
         ctx.save();
 
-        rawMap.entities.filter(e => {
+        const entities = this.visibleEntities(rawMap);
+
+        entities.filter(e => {
             return e.type === RawMapEntityType.ChargerLocation;
         }).forEach(e => {
             const p = toScreen(e);
@@ -479,7 +515,7 @@ export class MapEngine {
             ctx.stroke();
         });
 
-        rawMap.entities.filter(e => {
+        entities.filter(e => {
             return e.type === RawMapEntityType.RobotPosition;
         }).forEach(e => {
             const p = toScreen(e);

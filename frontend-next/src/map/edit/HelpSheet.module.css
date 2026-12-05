@@ -1,0 +1,19 @@
+.help {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    max-width: 60ch;
+    overflow-wrap: anywhere;
+}
+
+.heading {
+    margin-top: var(--sp-2);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.subheading {
+    margin-top: var(--sp-1);
+    font-size: 15px;
+    font-weight: 700;
+}
