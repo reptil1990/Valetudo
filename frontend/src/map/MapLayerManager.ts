@@ -1,6 +1,6 @@
 import {RawMapData} from "../api";
 import {PaletteMode} from "./utils/types";
-import {PROCESS_LAYERS} from "./MapLayerManagerUtils";
+import {LayerColorOverrides, PROCESS_LAYERS} from "./MapLayerManagerUtils";
 
 export class MapLayerManager {
     private readonly canvas: HTMLCanvasElement;
@@ -22,8 +22,13 @@ export class MapLayerManager {
         idMapping: {[key: string]: string}
     };
     private selectedSegmentIds: string[];
+    private readonly colorOverrides: LayerColorOverrides | undefined;
 
-    constructor() {
+    /**
+     * @param {LayerColorOverrides} [colorOverrides] - Replaces the default layer colours. Omitted, today's colours are used.
+     */
+    constructor(colorOverrides?: LayerColorOverrides) {
+        this.colorOverrides = colorOverrides;
         this.width = 1;
         this.height = 1;
 
@@ -111,7 +116,8 @@ export class MapLayerManager {
                         mapLayers: data.metaData.nonce !== this.mapLayerManagerWorkerLastNonce ? data.layers : undefined,
                         pixelSize: data.pixelSize,
                         paletteMode: paletteMode,
-                        selectedSegmentIds: this.selectedSegmentIds
+                        selectedSegmentIds: this.selectedSegmentIds,
+                        colorOverrides: this.colorOverrides
                     });
 
                     this.mapLayerManagerWorkerLastNonce = data.metaData.nonce;
@@ -130,7 +136,8 @@ export class MapLayerManager {
                         data.layers,
                         data.pixelSize,
                         paletteMode,
-                        this.selectedSegmentIds
+                        this.selectedSegmentIds,
+                        this.colorOverrides
                     );
 
                     this.segmentLookupInfo = {
@@ -190,5 +197,9 @@ export class MapLayerManager {
 
     getCanvas(): HTMLCanvasElement {
         return this.canvas;
+    }
+
+    destroy(): void {
+        this.mapLayerManagerWorker.terminate();
     }
 }

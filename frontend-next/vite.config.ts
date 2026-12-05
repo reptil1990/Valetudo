@@ -10,10 +10,15 @@ export default defineConfig({
     base: "./",
     plugins: [react()],
     resolve: {
-        alias: {
-            "@api": fromHere("../frontend/src/api"),
-            "@classic": fromHere("../frontend/src"),
-        },
+        alias: [
+            {find: "@api", replacement: fromHere("../frontend/src/api")},
+            {find: "@classic", replacement: fromHere("../frontend/src")},
+            // The classic StructureManager imports this structure, which shows its details in an MUI dialog
+            {
+                find: /^\.\/structures\/map_structures\/ObstacleMapStructure$/,
+                replacement: fromHere("src/map/engine/ObstacleMapStructure.ts"),
+            },
+        ],
         // Files imported from ../frontend would otherwise resolve these from frontend/node_modules
         dedupe: ["react", "react-dom", "axios", "@tanstack/react-query"],
     },

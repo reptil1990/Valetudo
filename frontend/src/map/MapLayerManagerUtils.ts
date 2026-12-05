@@ -234,7 +234,19 @@ const materialToPixelPatternHandler: {[key in RawMapLayerMaterial]: PixelPattern
     [RawMapLayerMaterial.CarpetHigh]: carpetHighPilePixelPatternHandler,
 };
 
-export function PROCESS_LAYERS(layers: Array<RawMapLayer>, pixelSize: number, paletteMode: PaletteMode, selectedSegmentIds: string[]) {
+export type LayerColorOverrides = {
+    segments: { light: string[], dark: string[] };
+    floor?: { light: string, dark: string };
+    wall?: { light: string, dark: string };
+};
+
+export function PROCESS_LAYERS(
+    layers: Array<RawMapLayer>,
+    pixelSize: number,
+    paletteMode: PaletteMode,
+    selectedSegmentIds: string[],
+    colorOverrides?: LayerColorOverrides
+) {
     const dimensions = CALCULATE_REQUIRED_DIMENSIONS(layers);
     const width = dimensions.x.sum;
     const height = dimensions.y.sum;
@@ -258,6 +270,9 @@ export function PROCESS_LAYERS(layers: Array<RawMapLayer>, pixelSize: number, pa
 
         accentColors = DARK_ACCENT_COLORS;
         backgroundAccentColors = DARK_BACKGROUND_ACCENT_COLORS;
+    }
+    if (colorOverrides) {
+        ({colors, accentColors, backgroundColors, backgroundAccentColors} = BUILD_LAYER_COLOR_SETS(colorOverrides, paletteMode));
     }
 
     [...layers].sort((a,b) => {
@@ -340,6 +355,45 @@ export function PROCESS_LAYERS(layers: Array<RawMapLayer>, pixelSize: number, pa
 
         segmentLookupData: segmentLookupData,
         segmentLookupIdMapping: Object.fromEntries(segmentLookupIdMapping)
+    };
+}
+
+function BUILD_LAYER_COLOR_SETS(overrides: LayerColorOverrides, paletteMode: PaletteMode) {
+    const defaults = paletteMode === "dark" ? DARK_COLORS : COLORS;
+    const colors: LayerColors = {
+        floor: overrides.floor ? hexToRgb(overrides.floor[paletteMode]) : defaults.floor,
+        wall: overrides.wall ? hexToRgb(overrides.wall[paletteMode]) : defaults.wall,
+        segments: overrides.segments[paletteMode].map(hexToRgb)
+    };
+
+    // Same brightness steps as the default colour sets of the respective mode
+    const steps = paletteMode === "dark" ?
+        {accent: -25, wallAccent: -15, background: -50, wallBackground: -20, backgroundAccent: -10, wallBackgroundAccent: -5} :
+        {accent: -7.5, wallAccent: -5, background: -40, wallBackground: -15, backgroundAccent: -7.5, wallBackgroundAccent: -5};
+    const derive = (set: LayerColors, percent: number, wallPercent: number): LayerColors => {
+        return {
+            floor: adjustRGBColorBrightness(set.floor, percent),
+            wall: adjustRGBColorBrightness(set.wall, wallPercent),
+            segments: set.segments.map(c => adjustRGBColorBrightness(c, percent))
+        };
+    };
+    // On a light background, darkening would make the deselected rooms the most prominent ones, so they fade instead
+    const fade = (c: RGBColor): RGBColor => {
+        return {
+            r: Math.round(c.r + (255 - c.r) * 0.6),
+            g: Math.round(c.g + (255 - c.g) * 0.6),
+            b: Math.round(c.b + (255 - c.b) * 0.6)
+        };
+    };
+    const backgroundColors = paletteMode === "dark" ?
+        derive(colors, steps.background, steps.wallBackground) :
+        {floor: fade(colors.floor), wall: adjustRGBColorBrightness(colors.wall, steps.wallBackground), segments: colors.segments.map(fade)};
+
+    return {
+        colors: colors,
+        accentColors: derive(colors, steps.accent, steps.wallAccent),
+        backgroundColors: backgroundColors,
+        backgroundAccentColors: derive(backgroundColors, steps.backgroundAccent, steps.wallBackgroundAccent)
     };
 }
 

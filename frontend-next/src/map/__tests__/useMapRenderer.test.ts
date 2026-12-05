@@ -74,7 +74,8 @@ vi.mock("@classic/map/MapLayerManager", () => {
     return {
         MapLayerManager: function () {
             return {
-                mapLayerManagerWorker: {terminate: () => undefined},
+                destroy: () => undefined,
+                setSelectedSegmentIds: () => undefined,
                 draw: () => Promise.resolve(),
                 getCanvas: () => ({}),
             };

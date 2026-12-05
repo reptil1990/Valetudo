@@ -1,0 +1,50 @@
+import { RefObject, useEffect, useState } from "react";
+import type { RawMapData } from "@api/RawMapData";
+import type { PaletteMode } from "@classic/map/utils/types";
+import { MapEngine } from "./engine/MapEngine";
+import { usePaletteMode } from "./usePaletteMode";
+
+export interface MapEngineHookOptions {
+    /** Default: true */
+    interactive?: boolean;
+    /** Default: the document's theme */
+    paletteMode?: PaletteMode;
+}
+
+// Runs a MapEngine on the canvas while the component is mounted; null until the canvas exists
+export const useMapEngine = (
+    canvasRef: RefObject<HTMLCanvasElement | null>,
+    rawMap: RawMapData,
+    options: MapEngineHookOptions = {}
+): MapEngine | null => {
+    const interactive = options.interactive ?? true;
+    const documentPaletteMode = usePaletteMode();
+    const paletteMode = options.paletteMode ?? documentPaletteMode;
+    const [engine, setEngine] = useState<MapEngine | null>(null);
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+
+        if (canvas === null) {
+            return;
+        }
+
+        const instance = new MapEngine(canvas, {interactive: interactive});
+        setEngine(instance);
+
+        return () => {
+            instance.destroy();
+        };
+    }, [canvasRef, interactive]);
+
+    // Before setMap, so that the first render already uses the right palette
+    useEffect(() => {
+        engine?.setPalette(paletteMode);
+    }, [engine, paletteMode]);
+
+    useEffect(() => {
+        engine?.setMap(rawMap);
+    }, [engine, rawMap]);
+
+    return engine;
+};

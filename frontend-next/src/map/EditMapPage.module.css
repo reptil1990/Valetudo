@@ -1,0 +1,13 @@
+/* Fills the viewport inside the shell's padding (phone: tab bar clearance) */
+.page {
+    height: calc(100vh - var(--sp-4) - 100px - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - var(--sp-4) - 100px - env(safe-area-inset-bottom, 0px));
+    min-height: 240px;
+}
+
+@media (min-width: 750px) {
+    .page {
+        height: calc(100vh - 2 * var(--sp-5));
+        height: calc(100dvh - 2 * var(--sp-5));
+    }
+}
