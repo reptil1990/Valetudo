@@ -3,6 +3,7 @@ const compression = require("compression");
 const dynamicMiddleware = require("express-dynamic-middleware");
 const express = require("express");
 const http = require("http");
+const https = require("https");
 const path = require("path");
 const swaggerUi = require("swagger-ui-express");
 const swaggerValidation = require("openapi-validator-middleware");
@@ -177,6 +178,40 @@ class WebServer {
         });
 
         this.webserver = server;
+
+        if (this.webserverConfig.https?.enabled === true) {
+            this.startHttpsServer(this.webserverConfig.https);
+        }
+    }
+
+    /**
+     * @private
+     * @param {object} httpsConfig
+     */
+    startHttpsServer(httpsConfig) {
+        let httpsServer;
+
+        // A broken HTTPS setup must not take down the regular HTTP interface
+        try {
+            httpsServer = https.createServer({
+                cert: fs.readFileSync(httpsConfig.certPath),
+                key: fs.readFileSync(httpsConfig.keyPath)
+            }, this.app);
+        } catch (e) {
+            Logger.error("Failed to start HTTPS webserver", e.message);
+
+            return;
+        }
+
+        httpsServer.on("error", (e) => {
+            Logger.error("HTTPS webserver error", e.message);
+        });
+
+        httpsServer.listen(httpsConfig.port, () => {
+            Logger.info("HTTPS Webserver running on port", httpsConfig.port);
+        });
+
+        this.httpsWebserver = httpsServer;
     }
 
     /**
@@ -219,6 +254,8 @@ class WebServer {
             Logger.debug("Webserver shutdown in progress...");
             this.robotRouter.shutdown();
             this.valetudoRouter.shutdown();
+
+            this.httpsWebserver?.close();
 
             //closing the server
             this.webserver.close(() => {
