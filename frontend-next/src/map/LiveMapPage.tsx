@@ -8,12 +8,14 @@ import React from "react";
 import { CapsuleButton, Skeleton } from "../components";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
 import type { MapEngine } from "./engine/MapEngine";
+import ObstacleMapStructure from "./engine/ObstacleMapStructure";
 import InteractiveMap from "./InteractiveMap";
 import GoToActions from "./live/GoToActions";
 import MapToolbar from "./live/MapToolbar";
 import ModeSwitcher, { LiveMapMode } from "./live/ModeSwitcher";
 import SegmentActions from "./live/SegmentActions";
 import ZoneActions from "./live/ZoneActions";
+import { ObstacleDetails, ObstacleSheet } from "./ObstacleSheet";
 import styles from "./LiveMapPage.module.css";
 
 const MODE_STORAGE_KEY = "live-map-mode";
@@ -60,6 +62,7 @@ const LiveMapPage = (): React.ReactElement => {
     const [selectedSegments, setSelectedSegments] = React.useState<string[]>([]);
     const [zones, setZones] = React.useState<ZoneClientStructure[]>([]);
     const [goToTarget, setGoToTarget] = React.useState<GoToTargetClientStructure | undefined>(undefined);
+    const [obstacle, setObstacle] = React.useState<ObstacleDetails | null>(null);
 
     const applySelection = React.useCallback((ids: string[]) => {
         engine?.setSelectedSegments(ids, showOrder);
@@ -101,6 +104,14 @@ const LiveMapPage = (): React.ReactElement => {
         sync();
 
         return engine.on("change", sync);
+    }, [engine]);
+
+    React.useEffect(() => {
+        return engine?.on("tap-structure", structure => {
+            if (structure instanceof ObstacleMapStructure) {
+                setObstacle({label: structure.label, id: structure.id});
+            }
+        });
     }, [engine]);
 
     React.useEffect(() => {
@@ -246,6 +257,12 @@ const LiveMapPage = (): React.ReactElement => {
                 />
             </div>
             {actions !== null && <div className={styles.bottom}>{actions}</div>}
+            <ObstacleSheet
+                obstacle={obstacle}
+                onClose={() => {
+                    setObstacle(null);
+                }}
+            />
         </div>
     );
 };

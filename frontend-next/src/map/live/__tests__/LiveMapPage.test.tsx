@@ -20,6 +20,7 @@ import GoToTargetClientStructure from "@classic/map/structures/client_structures
 import type { PointCoordinates } from "@classic/map/utils/types";
 import fixtureMap from "../../../../../backend/test/lib/robots/dreame/res/map/1c_1096_fullcleanup.json";
 import type { MapEngine, MapEngineEvents } from "../../engine/MapEngine";
+import ObstacleMapStructure from "../../engine/ObstacleMapStructure";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
 import LiveMapPage from "../../LiveMapPage";
 
@@ -440,6 +441,28 @@ describe("LiveMapPage", () => {
         renderPage({capabilities: [Capability.ZoneCleaning, Capability.GoToLocation]});
 
         expect(screen.getByRole("button", {name: "Zones", pressed: true})).toBeInTheDocument();
+    });
+
+    it.each(["Rooms", "Zones", "Go to"])("shows the details of a tapped obstacle in the %s mode", async mode => {
+        renderPage();
+        await chooseMode(mode);
+
+        engine.emit("tap-structure", new ObstacleMapStructure(10, 10, "Pedestal (75%)", "abc"));
+
+        const sheet = screen.getByRole("dialog", {name: "Obstacle"});
+        expect(within(sheet).getByText("Pedestal")).toBeInTheDocument();
+        expect(within(sheet).getByText("75%")).toBeInTheDocument();
+
+        await userEvent.click(within(sheet).getByRole("button", {name: "Close"}));
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("opens no details for other structures", () => {
+        renderPage();
+
+        engine.emit("tap-structure", new GoToTargetClientStructure(10, 10));
+
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
     it("fits the map and links back home", async () => {

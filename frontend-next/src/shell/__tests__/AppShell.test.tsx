@@ -63,10 +63,18 @@ describe("AppShell", () => {
     });
 
     it("renders placeholders that link to the classic page", async () => {
+        renderApp("/timers");
+
+        expect(await screen.findByText("This page is coming soon")).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", "../#/valetudo/timers");
+    });
+
+    it("leads from the Rooms placeholder to the new map instead of the classic one", async () => {
         renderApp("/rooms");
 
         expect(await screen.findByText("This page is coming soon")).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", "../#/");
+        expect(screen.getByRole("link", {name: "Open map"})).toHaveAttribute("href", "#/map");
+        expect(screen.queryByRole("link", {name: "Open in classic UI"})).not.toBeInTheDocument();
     });
 
     it("offers classic destinations, the theme setting and the way back on the More page", async () => {
