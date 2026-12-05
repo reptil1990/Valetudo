@@ -246,7 +246,7 @@ describe("LiveMapPage", () => {
     it("cleans the selected rooms with the classic payload", async () => {
         renderPage();
 
-        expect(screen.getByRole("button", {name: "Clean 0 rooms"})).toBeDisabled();
+        expect(screen.getByRole("button", {name: "Select rooms"})).toBeDisabled();
 
         engine.emit("tap-segment", "3");
         expect(screen.getByRole("button", {name: "Clean 1 room"})).toBeEnabled();
@@ -321,7 +321,7 @@ describe("LiveMapPage", () => {
         });
 
         expect(engine.setSelectedSegments).toHaveBeenLastCalledWith([], true);
-        expect(screen.getByRole("button", {name: "Clean 0 rooms"})).toBeDisabled();
+        expect(screen.getByRole("button", {name: "Select rooms"})).toBeDisabled();
     });
 
     it("does not start while the robot is busy", async () => {
@@ -377,12 +377,14 @@ describe("LiveMapPage", () => {
         renderPage();
         await chooseMode("Zones");
 
+        expect(screen.getByRole("button", {name: "Add a zone first"})).toBeDisabled();
+
         await userEvent.click(screen.getByRole("button", {name: "Add zone"}));
         expect(screen.getByRole("button", {name: "Clean 1 zone"})).toBeEnabled();
 
         await userEvent.click(screen.getByRole("button", {name: "Clear"}));
         expect(engine.structures).toHaveLength(0);
-        expect(screen.getByRole("button", {name: "Clean 0 zones"})).toBeDisabled();
+        expect(screen.getByRole("button", {name: "Add a zone first"})).toBeDisabled();
     });
 
     it("sends the map coordinates of the go-to target", async () => {

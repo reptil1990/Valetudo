@@ -66,7 +66,7 @@ const ZoneActions = ({zones, convertPixelCoordinatesToCMSpace, onClear, onAdd}: 
                     });
                 }}
             >
-                {`Clean ${plural(zones.length, "zone", "zones")}`}
+                {didAddZones ? `Clean ${plural(zones.length, "zone", "zones")}` : "Add a zone first"}
             </CapsuleButton>
         </ActionBar>
     );

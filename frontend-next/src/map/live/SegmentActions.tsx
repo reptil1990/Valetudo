@@ -42,7 +42,7 @@ const SegmentActions = ({segments, onClear}: SegmentActionsProps): React.ReactEl
                     });
                 }}
             >
-                {`Clean ${plural(segments.length, "room", "rooms")}`}
+                {didSelectSegments ? `Clean ${plural(segments.length, "room", "rooms")}` : "Select rooms"}
             </CapsuleButton>
         </ActionBar>
     );
