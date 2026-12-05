@@ -1,0 +1,51 @@
+/* Columns instead of a grid so sections of different height pack without row gaps; more columns as width grows */
+.sections {
+    columns: 300px;
+    column-gap: var(--sp-3);
+}
+
+.section {
+    composes: surface from "../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--sp-3) 0 var(--sp-2);
+    margin-bottom: var(--sp-3);
+    border-radius: var(--radius-tile);
+    break-inside: avoid;
+}
+
+.sectionTitle {
+    padding: 0 var(--sp-4) var(--sp-2);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.body {
+    padding: var(--sp-1) var(--sp-4) var(--sp-2);
+}
+
+.list {
+    margin: 0;
+    padding: 0 var(--sp-2);
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--sp-3);
+    border-radius: 12px;
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.row:hover {
+    background: var(--control-fill);
+}

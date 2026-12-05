@@ -1,29 +1,39 @@
+import { QueryClient } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 
-describe("App", () => {
-    afterEach(() => {
-        document.documentElement.removeAttribute("data-theme");
-    });
+vi.mock("@api/client", async importOriginal => {
+    return {
+        ...await importOriginal<typeof import("@api/client")>(),
+        fetchCapabilities: vi.fn().mockResolvedValue([]),
+    };
+});
 
-    it("renders the component gallery", () => {
-        render(<App/>);
+const renderGallery = (): void => {
+    window.location.hash = "#/_components";
+    render(<App queryClient={new QueryClient({defaultOptions: {queries: {retry: false}}})}/>);
+};
+
+describe("App", () => {
+    it("renders the component gallery at /_components", () => {
+        renderGallery();
 
         expect(screen.getByRole("heading", {name: "Components", level: 1})).toBeInTheDocument();
     });
 
-    it("switches the theme attribute from the gallery", async () => {
+    it("switches the theme setting from the gallery", async () => {
         const user = userEvent.setup();
-        render(<App/>);
+        renderGallery();
 
-        expect(screen.getByRole("button", {name: "Dark"})).toHaveAttribute("aria-pressed", "true");
-
-        await user.click(screen.getByRole("button", {name: "Light"}));
-        expect(document.documentElement).toHaveAttribute("data-theme", "light");
+        expect(screen.getByRole("button", {name: "Light"})).toHaveAttribute("aria-pressed", "true");
 
         await user.click(screen.getByRole("button", {name: "Dark"}));
         expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+        expect(window.localStorage.getItem("palette-mode")).toBe(JSON.stringify("dark"));
+
+        await user.click(screen.getByRole("button", {name: "Light"}));
+        expect(document.documentElement).toHaveAttribute("data-theme", "light");
     });
 });

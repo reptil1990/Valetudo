@@ -1,0 +1,98 @@
+import { Capability } from "@api/types";
+import { QueryClient } from "@tanstack/react-query";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fetchCapabilities } from "@api/client";
+import App from "../../App";
+import { mockMatchMedia } from "../../test/matchMedia";
+import { ErrorBoundary } from "../ErrorBoundary";
+
+vi.mock("@api/client", async importOriginal => {
+    return {
+        ...await importOriginal<typeof import("@api/client")>(),
+        fetchCapabilities: vi.fn(),
+    };
+});
+
+const renderApp = (path: string): void => {
+    window.location.hash = `#${path}`;
+    const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
+
+    render(<App queryClient={queryClient}/>);
+};
+
+describe("AppShell", () => {
+    beforeEach(() => {
+        vi.mocked(fetchCapabilities).mockReset();
+        vi.mocked(fetchCapabilities).mockResolvedValue([Capability.MapSegmentation]);
+    });
+
+    it("still renders navigation and an error tile when capabilities fail to load", async () => {
+        vi.mocked(fetchCapabilities).mockRejectedValue(new Error("offline"));
+        renderApp("/");
+
+        expect(await screen.findByText("Couldn't load")).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: "Retry"})).toBeInTheDocument();
+
+        const nav = screen.getByRole("navigation", {name: "Main"});
+        expect(within(nav).getByRole("link", {name: "Home"})).toBeInTheDocument();
+        expect(within(nav).getByRole("link", {name: "More"})).toBeInTheDocument();
+    });
+
+    it("leaves desktop destinations out of the phone tab bar", async () => {
+        renderApp("/");
+        expect(await screen.findByText("Dashboard coming soon")).toBeInTheDocument();
+        expect(screen.queryByRole("link", {name: "Timers"})).not.toBeInTheDocument();
+    });
+
+    it("shows the rail with desktop destinations at 750 px and up", async () => {
+        mockMatchMedia({"(min-width: 750px)": true});
+        renderApp("/");
+
+        const nav = screen.getByRole("navigation", {name: "Main"});
+        expect(await within(nav).findByRole("link", {name: "Rooms"})).toBeInTheDocument();
+        expect(within(nav).getByRole("link", {name: "Timers"})).toBeInTheDocument();
+    });
+
+    it("renders placeholders that link to the classic page", async () => {
+        renderApp("/rooms");
+
+        expect(await screen.findByText("This page is coming soon")).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", "../#/");
+    });
+
+    it("offers classic destinations, the theme setting and the way back on the More page", async () => {
+        const user = userEvent.setup();
+        renderApp("/more");
+
+        expect(await screen.findByRole("link", {name: "Timers"})).toHaveAttribute("href", "../#/valetudo/timers");
+        expect(screen.getByRole("link", {name: "Connectivity"})).toHaveAttribute("href", "../#/options/connectivity");
+        expect(screen.queryByRole("link", {name: "Consumables"})).not.toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Back to classic UI"})).toHaveAttribute("href", "../");
+
+        await user.click(screen.getByRole("button", {name: "Dark"}));
+        expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+        expect(window.localStorage.getItem("palette-mode")).toBe(JSON.stringify("dark"));
+        expect(screen.getByRole("button", {name: "Dark"})).toHaveAttribute("aria-pressed", "true");
+    });
+});
+
+describe("ErrorBoundary", () => {
+    it("renders a reload tile when a child throws", () => {
+        const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        const Broken = (): React.ReactElement => {
+            throw new Error("boom");
+        };
+
+        render(
+            <ErrorBoundary>
+                <Broken/>
+            </ErrorBoundary>
+        );
+
+        expect(screen.getByText("Something went wrong")).toBeInTheDocument();
+        expect(screen.getByRole("button", {name: "Reload"})).toBeInTheDocument();
+        consoleError.mockRestore();
+    });
+});

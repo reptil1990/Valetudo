@@ -1,0 +1,17 @@
+.page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--sp-4);
+}
+
+.tile {
+    width: 100%;
+    max-width: 420px;
+}
+
+.text {
+    margin-bottom: var(--sp-4);
+}

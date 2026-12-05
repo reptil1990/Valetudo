@@ -11,11 +11,10 @@ import {
     Tile,
     Toast,
 } from "../components";
+import { ThemeMode, useTheme } from "../shell/ThemeProvider";
 import styles from "./ComponentGallery.module.css";
 
-type Theme = "dark" | "light";
-
-const themeOptions: { value: Theme, label: string }[] = [
+const themeOptions: { value: ThemeMode, label: string }[] = [
     {value: "dark", label: "Dark"},
     {value: "light", label: "Light"},
 ];
@@ -53,20 +52,13 @@ const MapPreview = (): React.ReactElement => {
 };
 
 const ComponentGallery = (): React.ReactElement => {
-    const [theme, setTheme] = React.useState<Theme>(() => {
-        return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-    });
+    const {mode, setSetting} = useTheme();
     const [fan, setFan] = React.useState("high");
     const [carpetBoost, setCarpetBoost] = React.useState(true);
     const [keyLock, setKeyLock] = React.useState(false);
     const [sheetOpen, setSheetOpen] = React.useState(false);
     const [tileClicks, setTileClicks] = React.useState(0);
     const [toastVisible, setToastVisible] = React.useState(true);
-
-    const changeTheme = (value: Theme): void => {
-        document.documentElement.setAttribute("data-theme", value);
-        setTheme(value);
-    };
 
     return (
         <main className={styles.page}>
@@ -79,8 +71,8 @@ const ComponentGallery = (): React.ReactElement => {
                     aria-label="Theme"
                     className={styles.themeSwitch}
                     options={themeOptions}
-                    value={theme}
-                    onChange={changeTheme}
+                    value={mode}
+                    onChange={setSetting}
                 />
             </header>
 

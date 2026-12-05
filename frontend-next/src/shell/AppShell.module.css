@@ -1,0 +1,25 @@
+.shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+}
+
+/* Bottom padding keeps the last content clear of the floating tab bar */
+.phone {
+    padding: var(--sp-4) var(--sp-3) calc(100px + env(safe-area-inset-bottom, 0px));
+}
+
+.desktop {
+    margin-left: calc(var(--sp-3) + var(--rail-width));
+    padding: var(--sp-5);
+}
+
+.statusTile {
+    max-width: 420px;
+}
