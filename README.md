@@ -1,3 +1,19 @@
+> [!WARNING]
+> **This is an unofficial fork of [Hypfer/Valetudo](https://github.com/Hypfer/Valetudo).**
+> It is developed further with the help of [Claude](https://claude.ai) (Anthropic's AI assistant), mainly for personal use with a Mova V50 Ultra.
+>
+> This fork is not affiliated with or endorsed by the Valetudo project.
+> Do **not** ask the upstream project or its community for support with this fork, and do not report bugs of this fork upstream.
+
+## Changes compared to upstream
+
+- **Mova V50 Ultra:** Added the "Fan Speed Turbo" quirk (one-time higher suction power), already available upstream for the X40/L40/P10.
+- **UI:** Removed the "AI Assistant" (ELIZA chatbot easter egg) including its menu entry, help text and the `eliza-as-promised` dependency.
+
+Everything below is the original upstream README.
+
+---
+
 <div align="center">
     <img src="https://github.com/Hypfer/Valetudo/blob/master/assets/logo/valetudo_logo_with_name.svg" width="800" alt="valetudo">
     <p align="center"><h2>Free your vacuum from the cloud</h2></p>
