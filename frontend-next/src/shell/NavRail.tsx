@@ -1,20 +1,20 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
 import { Icon } from "../components";
 import { cx } from "../components/cx";
+import { GuardedNavLink } from "./NavigationGuard";
 import { NavItem, useNavItems } from "./navItems";
 import styles from "./NavRail.module.css";
 
 const RailLink = ({item}: { item: NavItem }): React.ReactElement => {
     return (
-        <NavLink
+        <GuardedNavLink
             to={item.to}
             end
             className={({isActive}) => cx(styles.item, isActive && styles.active)}
         >
             <Icon name={item.icon} size={22}/>
             <span className={styles.label}>{item.label}</span>
-        </NavLink>
+        </GuardedNavLink>
     );
 };
 

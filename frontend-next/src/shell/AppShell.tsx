@@ -4,6 +4,7 @@ import { Tile } from "../components";
 import { cx } from "../components/cx";
 import styles from "./AppShell.module.css";
 import { useCapabilitiesStatus } from "./CapabilitiesProvider";
+import { NavigationGuardProvider } from "./NavigationGuard";
 import { NavRail } from "./NavRail";
 import { TabBar } from "./TabBar";
 import { useIsDesktop } from "./useIsDesktop";
@@ -27,12 +28,14 @@ export const AppShell = (): React.ReactElement => {
     }
 
     return (
-        <div className={styles.shell}>
-            {isDesktop && <NavRail/>}
-            <main className={cx(styles.main, isDesktop ? styles.desktop : styles.phone)}>
-                {content}
-            </main>
-            {!isDesktop && <TabBar/>}
-        </div>
+        <NavigationGuardProvider>
+            <div className={styles.shell}>
+                {isDesktop && <NavRail/>}
+                <main className={cx(styles.main, isDesktop ? styles.desktop : styles.phone)}>
+                    {content}
+                </main>
+                {!isDesktop && <TabBar/>}
+            </div>
+        </NavigationGuardProvider>
     );
 };

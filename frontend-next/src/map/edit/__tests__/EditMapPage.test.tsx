@@ -26,6 +26,8 @@ import {
 } from "@api/hooks";
 import fixtureMap from "../../../../../backend/test/lib/robots/dreame/res/map/1c_1096_fullcleanup.json";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
+import { NavigationGuardProvider } from "../../../shell/NavigationGuard";
+import { TabBar } from "../../../shell/TabBar";
 import { stubDOMGeometry } from "../../../test/domGeometry";
 import EditMapPage from "../../EditMapPage";
 
@@ -223,10 +225,14 @@ const renderPage = (fixture: Fixture = {}): FakeEngine => {
         <QueryClientProvider client={queryClient}>
             <CapabilitiesProvider>
                 <MemoryRouter initialEntries={["/more", "/map/edit"]} initialIndex={1}>
-                    <Routes>
-                        <Route path="/more" element={<p>More page</p>}/>
-                        <Route path="/map/edit" element={<EditMapPage/>}/>
-                    </Routes>
+                    <NavigationGuardProvider>
+                        <Routes>
+                            <Route path="/" element={<p>Home page</p>}/>
+                            <Route path="/more" element={<p>More page</p>}/>
+                            <Route path="/map/edit" element={<EditMapPage/>}/>
+                        </Routes>
+                        <TabBar/>
+                    </NavigationGuardProvider>
                 </MemoryRouter>
             </CapabilitiesProvider>
         </QueryClientProvider>
@@ -450,6 +456,48 @@ describe("EditMapPage", () => {
         expect(screen.queryByText("More page")).not.toBeInTheDocument();
         expect(engine.getClientStructures()).toEqual(structures);
         expect(within(actionBar()).getByRole("button", {name: "Save"})).toBeEnabled();
+    });
+
+    it("leaves through Back after Discard without asking twice", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(within(modeSwitcher()).getByRole("button", {name: "Restrictions"}));
+        await user.click(within(actionBar()).getByRole("button", {name: "Add wall"}));
+
+        await user.click(screen.getByRole("button", {name: "Back"}));
+        await user.click(within(screen.getByRole("dialog", {name: "Unsaved changes"})).getByRole("button", {name: "Discard"}));
+
+        expect(screen.getByText("More page")).toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("asks before leaving through the tab bar; Stay keeps the structures", async () => {
+        const user = userEvent.setup();
+        const engine = renderPage();
+        await user.click(within(modeSwitcher()).getByRole("button", {name: "Restrictions"}));
+        await user.click(within(actionBar()).getByRole("button", {name: "Add wall"}));
+        const structures = engine.getClientStructures();
+
+        await user.click(within(screen.getByRole("navigation", {name: "Main"})).getByRole("link", {name: "Home"}));
+        await user.click(within(screen.getByRole("dialog", {name: "Unsaved changes"})).getByRole("button", {name: "Stay"}));
+
+        expect(screen.queryByText("Home page")).not.toBeInTheDocument();
+        expect(engine.getClientStructures()).toEqual(structures);
+        expect(within(actionBar()).getByRole("button", {name: "Save"})).toBeEnabled();
+
+        await user.click(within(screen.getByRole("navigation", {name: "Main"})).getByRole("link", {name: "Home"}));
+        await user.click(within(screen.getByRole("dialog", {name: "Unsaved changes"})).getByRole("button", {name: "Discard"}));
+        expect(screen.getByText("Home page")).toBeInTheDocument();
+    });
+
+    it("leaves through the tab bar without asking when nothing changed", async () => {
+        const user = userEvent.setup();
+        renderPage();
+        await user.click(within(modeSwitcher()).getByRole("button", {name: "Restrictions"}));
+
+        await user.click(within(screen.getByRole("navigation", {name: "Main"})).getByRole("link", {name: "Home"}));
+
+        expect(screen.getByText("Home page")).toBeInTheDocument();
     });
 
     it("asks before switching modes with unsaved changes; Discard switches and drops them", async () => {

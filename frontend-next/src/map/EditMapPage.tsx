@@ -8,6 +8,7 @@ import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Tile } from "../components";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
+import { useNavigationGuard } from "../shell/NavigationGuard";
 import { AnnotationActions } from "./edit/AnnotationActions";
 import { EDIT_MODE_LABELS, EditModeSwitcher } from "./edit/EditModeSwitcher";
 import {
@@ -199,6 +200,8 @@ const Editor = ({rawMap, docked, modes, canEditSegments, canRename, canSetMateri
         };
     }, [dirty]);
 
+    const confirmNavigation = useNavigationGuard(() => dirty);
+
     const guard = (action: () => void): void => {
         if (dirty) {
             setPendingAction(() => action);
@@ -249,7 +252,7 @@ const Editor = ({rawMap, docked, modes, canEditSegments, canRename, canSetMateri
                     className={styles.iconButton}
                     aria-label="Back"
                     onClick={() => {
-                        guard(() => {
+                        confirmNavigation(() => {
                             if (location.key === "default") {
                                 navigate("/");
                             } else {

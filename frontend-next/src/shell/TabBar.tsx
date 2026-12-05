@@ -1,7 +1,7 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
 import { Icon } from "../components";
 import { cx } from "../components/cx";
+import { GuardedNavLink } from "./NavigationGuard";
 import { useNavItems } from "./navItems";
 import styles from "./TabBar.module.css";
 
@@ -11,7 +11,7 @@ export const TabBar = (): React.ReactElement => {
     return (
         <nav aria-label="Main" className={styles.bar}>
             {items.map(item => (
-                <NavLink
+                <GuardedNavLink
                     key={item.to}
                     to={item.to}
                     end
@@ -19,7 +19,7 @@ export const TabBar = (): React.ReactElement => {
                 >
                     <Icon name={item.icon} size={22}/>
                     <span className={styles.label}>{item.label}</span>
-                </NavLink>
+                </GuardedNavLink>
             ))}
         </nav>
     );
