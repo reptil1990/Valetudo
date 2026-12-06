@@ -1,0 +1,20 @@
+/*
+ * An action bar that stays reachable while its page scrolls. Phone: above the floating tab bar (its 12 px offset,
+ * 66 px height and a gap). Desktop: centred under the content it acts on rather than at a window edge.
+ * Must be a child of the page's flex column.
+ */
+.floatingBar {
+    composes: surface from "./glass.module.css";
+    position: sticky;
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+    border-radius: 32px;
+}
+
+@media (min-width: 750px) {
+    .floatingBar {
+        bottom: var(--sp-5);
+        align-self: center;
+        width: min(100%, 600px);
+    }
+}

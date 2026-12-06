@@ -66,30 +66,14 @@
     gap: var(--sp-2);
 }
 
-/*
- * Stays reachable while the page scrolls: above the phone tab bar (its 12 px offset, 66 px height and a gap),
- * on desktop at the window's bottom right.
- */
 .saveBar {
-    composes: surface from "../../design/glass.module.css";
-    position: sticky;
-    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
-    z-index: 10;
+    composes: floatingBar from "../../design/floatingBar.module.css";
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2) var(--sp-3);
     padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
-    border-radius: 32px;
-}
-
-@media (min-width: 750px) {
-    .saveBar {
-        bottom: var(--sp-5);
-        align-self: flex-end;
-        width: min(100%, 560px);
-    }
 }
 
 .saveStatus {

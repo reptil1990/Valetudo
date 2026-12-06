@@ -87,28 +87,12 @@
     white-space: nowrap;
 }
 
-/*
- * Stays reachable while the list scrolls: above the phone tab bar (its 12 px offset, 66 px height and a gap),
- * on desktop at the window's bottom right.
- */
 .bar {
-    composes: surface from "../../design/glass.module.css";
-    position: sticky;
-    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
-    z-index: 10;
+    composes: floatingBar from "../../design/floatingBar.module.css";
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
     padding: var(--sp-2);
-    border-radius: 32px;
-}
-
-@media (min-width: 750px) {
-    .bar {
-        bottom: var(--sp-5);
-        align-self: flex-end;
-        width: min(100%, 560px);
-    }
 }
 
 .controls {
