@@ -1,0 +1,324 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    align-items: start;
+    gap: var(--sp-3);
+}
+
+.tile {
+    composes: surface from "../../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+    padding: var(--sp-4);
+    border-radius: var(--radius-tile);
+    overflow-wrap: anywhere;
+}
+
+.tileHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+}
+
+.name {
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-1) var(--sp-3);
+    font-variant-numeric: tabular-nums;
+}
+
+.localTime {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+}
+
+.utcTime {
+    font-size: 17px;
+    color: var(--text-muted);
+}
+
+.days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.day {
+    padding: 2px 0;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.dayActive {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.action {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    font-weight: 600;
+}
+
+.preActions {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.tileActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-top: auto;
+}
+
+/* Scoped so it outranks the capsule button's own text colour regardless of stylesheet order */
+.tileActions .delete {
+    color: var(--danger);
+}
+
+.retry {
+    align-self: flex-start;
+}
+
+.errorText {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.hint {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Editor */
+
+@media (min-width: 750px) {
+    .editor {
+        width: min(560px, 100%);
+    }
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    min-width: 0;
+    /* Room for the focus rings, which the scrolling sheet body would clip */
+    padding: 0 3px 3px;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+
+.sectionTitle {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.weekdays {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.weekday {
+    flex: 1 0 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--sp-1);
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-pill);
+    background: var(--control-fill);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.weekday:hover {
+    background: var(--control-fill-active);
+}
+
+.weekdayActive,
+.weekdayActive:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+
+.preAction {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+}
+
+.formActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+}
+
+.formActions > * {
+    flex: 1 1 8rem;
+}
+
+/* Native select styled like the TextField */
+
+.field {
+    composes: field from "../../components/TextField.module.css";
+}
+
+.fieldLabel {
+    composes: label from "../../components/TextField.module.css";
+}
+
+.selectWrap {
+    position: relative;
+    display: block;
+}
+
+.selectWrap::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    pointer-events: none;
+    transform: translateY(-70%) rotate(45deg);
+}
+
+.select {
+    composes: input from "../../components/TextField.module.css";
+    padding-right: 44px;
+    appearance: none;
+    cursor: pointer;
+}
+
+.select option {
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* Room list, after the Rooms page */
+
+.rooms {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.roomItem {
+    min-width: 0;
+}
+
+.room {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 52px;
+    padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
+    border: 1px solid var(--control-border);
+    border-radius: 18px;
+    background: var(--control-fill);
+    cursor: pointer;
+}
+
+.room:has(.roomInput:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.roomChecked {
+    border-color: var(--focus-ring);
+}
+
+/* The native checkbox, invisible over the whole row, keeps keyboard and screen reader behaviour */
+.roomInput {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.roomName {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.roomIndicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--text-muted);
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.roomChecked .roomIndicator {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}

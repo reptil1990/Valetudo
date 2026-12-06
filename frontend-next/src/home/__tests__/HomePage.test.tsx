@@ -347,7 +347,7 @@ describe("HomePage", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    it("shows the next enabled timer in local time and links to the classic timers", () => {
+    it("shows the next enabled timer in local time and links to the timers page", () => {
         vi.useFakeTimers({toFake: ["Date"]});
         // Monday, 08:00 UTC
         vi.setSystemTime(new Date("2026-12-07T08:00:00Z"));
@@ -377,7 +377,7 @@ describe("HomePage", () => {
         const time = `${String(next.getHours()).padStart(2, "0")}:${String(next.getMinutes()).padStart(2, "0")}`;
 
         const link = screen.getByRole("link", {name: /Next timer/});
-        expect(link).toHaveAttribute("href", "../#/valetudo/timers");
+        expect(link).toHaveAttribute("href", "/timers");
         expect(within(link).getByText(`${weekday} ${time}`)).toBeInTheDocument();
     });
 

@@ -1,9 +1,9 @@
 import { useTimerInfoQuery } from "@api/hooks";
 import { Timer } from "@api/types";
 import React from "react";
+import { Link } from "react-router-dom";
 import { Tile } from "../components";
 import { cx } from "../components/cx";
-import { ClassicLink } from "../shell/ClassicLink";
 import styles from "./dashboard.module.css";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -61,10 +61,10 @@ export const TimerTile = ({span}: { span?: 1 | 2 }): React.ReactElement => {
     const next = nextTimerRun(Object.values(timers), new Date());
 
     return (
-        <ClassicLink to="/valetudo/timers" className={cx(styles.tileLink, span === 2 && styles.span2)}>
+        <Link to="/timers" className={cx(styles.tileLink, span === 2 && styles.span2)}>
             <Tile icon="timer" title="Next timer">
                 <span className={styles.value}>{next !== undefined ? formatRun(next) : "No timers"}</span>
             </Tile>
-        </ClassicLink>
+        </Link>
     );
 };
