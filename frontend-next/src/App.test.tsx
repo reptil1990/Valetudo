@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
 vi.mock("@api/client", async importOriginal => {
@@ -17,6 +17,11 @@ const renderGallery = (): void => {
 };
 
 describe("App", () => {
+    // The gallery's chunk loads before the tests, so a busy machine cannot make the lazy route miss the query timeout
+    beforeAll(async () => {
+        await import("./pages/ComponentGallery");
+    }, 60_000);
+
     it("renders the component gallery at /_components", async () => {
         renderGallery();
 
