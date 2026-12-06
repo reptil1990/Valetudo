@@ -12,8 +12,8 @@ import pageStyles from "./Page.module.css";
 interface Destination {
     to: string;
     label: string;
-    /** A page of this UI instead of the classic one */
-    internal?: boolean;
+    /** "app": a page of this UI; "classic": a page of the classic UI (default); "url": a plain link */
+    kind?: "app" | "classic" | "url";
     requires?: { capabilities: Capability[], type: "allof" | "anyof" };
 }
 
@@ -22,61 +22,68 @@ interface Group {
     entries: Destination[];
 }
 
-// Mirrors the classic UI's menu (frontend/src/components/ValetudoAppBar.tsx)
+const mapEditCapabilities = [
+    Capability.MapSegmentEdit,
+    Capability.MapSegmentRename,
+    Capability.CombinedVirtualRestrictions,
+    Capability.MapAnnotations,
+];
+
+// Gating mirrors the classic UI's menu (frontend/src/components/ValetudoAppBar.tsx) and robot options page
 const groups: Group[] = [
     {
         title: "Robot",
         entries: [
-            {to: "/robot/consumables", label: "Consumables", requires: {capabilities: [Capability.ConsumableMonitoring], type: "allof"}},
+            {to: "/consumables", label: "Consumables", kind: "app", requires: {capabilities: [Capability.ConsumableMonitoring], type: "allof"}},
             {
-                to: "/robot/manual_control",
-                label: "Manual control",
+                to: "/drive",
+                label: "Drive",
+                kind: "app",
                 requires: {capabilities: [Capability.ManualControl, Capability.HighResolutionManualControl], type: "anyof"},
             },
-            {to: "/robot/total_statistics", label: "Statistics", requires: {capabilities: [Capability.TotalStatistics], type: "allof"}},
-            {to: "/robot/camera", label: "Camera", requires: {capabilities: [Capability.Duststreaming], type: "allof"}},
+            {to: "/statistics", label: "Statistics", kind: "app", requires: {capabilities: [Capability.TotalStatistics], type: "allof"}},
+            {to: "/camera", label: "Camera", kind: "app", requires: {capabilities: [Capability.Duststreaming], type: "allof"}},
+        ],
+    },
+    {
+        title: "Map",
+        entries: [
+            {to: "/map/edit", label: "Edit map", kind: "app", requires: {capabilities: mapEditCapabilities, type: "anyof"}},
+            {
+                to: "/options/map_management",
+                label: "Map options",
+                requires: {
+                    capabilities: [Capability.PersistentMapControl, Capability.MappingPass, Capability.MapReset, ...mapEditCapabilities],
+                    type: "anyof",
+                },
+            },
         ],
     },
     {
         title: "Options",
         entries: [
+            {to: "/options/robot", label: "Robot", kind: "app"},
             {
-                to: "/map/edit",
-                label: "Edit map",
-                internal: true,
+                to: "/options/robot/system",
+                label: "System options",
+                kind: "app",
                 requires: {
                     capabilities: [
-                        Capability.MapSegmentEdit,
-                        Capability.MapSegmentRename,
-                        Capability.CombinedVirtualRestrictions,
-                        Capability.MapAnnotations,
+                        Capability.SpeakerVolumeControl,
+                        Capability.SpeakerTest,
+                        Capability.VoicePackManagement,
+                        Capability.DoNotDisturb,
                     ],
                     type: "anyof",
                 },
             },
-            {
-                to: "/options/map_management",
-                label: "Map",
-                requires: {
-                    capabilities: [
-                        Capability.PersistentMapControl,
-                        Capability.MappingPass,
-                        Capability.MapReset,
-                        Capability.MapSegmentEdit,
-                        Capability.MapSegmentRename,
-                        Capability.CombinedVirtualRestrictions,
-                        Capability.MapAnnotations,
-                    ],
-                    type: "anyof",
-                },
-            },
+            {to: "/options/robot/quirks", label: "Quirks", kind: "app", requires: {capabilities: [Capability.Quirks], type: "allof"}},
             {to: "/options/connectivity", label: "Connectivity"},
-            {to: "/options/robot", label: "Robot"},
             {to: "/options/valetudo", label: "Valetudo"},
         ],
     },
     {
-        title: "Misc",
+        title: "Valetudo",
         entries: [
             {to: "/valetudo/timers", label: "Timers"},
             {to: "/valetudo/log", label: "Log"},
@@ -84,6 +91,7 @@ const groups: Group[] = [
             {to: "/valetudo/system_information", label: "System Information"},
             {to: "/valetudo/help", label: "General Help"},
             {to: "/valetudo/about", label: "About Valetudo"},
+            {to: "../", label: "Back to classic UI", kind: "url"},
         ],
     },
 ];
@@ -104,12 +112,25 @@ const themeOptions: SegmentedControlOption<ThemeSetting>[] = [
 const allCapabilities = Object.values(Capability);
 
 const Section = ({title, children}: { title: string, children: React.ReactNode }): React.ReactElement => {
+    const titleId = React.useId();
+
     return (
-        <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>{title}</h2>
+        <section className={styles.section} aria-labelledby={titleId}>
+            <h2 id={titleId} className={styles.sectionTitle}>{title}</h2>
             {children}
         </section>
     );
+};
+
+const EntryLink = ({entry}: { entry: Destination }): React.ReactElement => {
+    switch (entry.kind) {
+        case "app":
+            return <Link to={entry.to} className={styles.row}>{entry.label}</Link>;
+        case "url":
+            return <a href={entry.to} className={styles.row}>{entry.label}</a>;
+        default:
+            return <ClassicLink to={entry.to} className={styles.row}>{entry.label}</ClassicLink>;
+    }
 };
 
 const MorePage = (): React.ReactElement => {
@@ -121,7 +142,7 @@ const MorePage = (): React.ReactElement => {
 
     const isVisible = (entry: Destination): boolean => {
         // The classic UI only lists the camera while dust streaming is switched on
-        if (entry.to === "/robot/camera" && duststreamingConfiguration?.enabled !== true) {
+        if (entry.to === "/camera" && duststreamingConfiguration?.enabled !== true) {
             return false;
         }
         if (!entry.requires) {
@@ -137,20 +158,6 @@ const MorePage = (): React.ReactElement => {
         <div className={pageStyles.page}>
             <h1 className={pageStyles.heading}>More</h1>
             <div className={styles.sections}>
-                <Section title="Appearance">
-                    <div className={styles.body}>
-                        <SegmentedControl aria-label="Theme" options={themeOptions} value={setting} onChange={setSetting}/>
-                    </div>
-                </Section>
-
-                <Section title="Classic UI">
-                    <ul className={styles.list}>
-                        <li>
-                            <a href="../" className={styles.row}>Back to classic UI</a>
-                        </li>
-                    </ul>
-                </Section>
-
                 {groups.map(group => {
                     const entries = group.entries.filter(isVisible);
                     if (entries.length === 0) {
@@ -162,17 +169,19 @@ const MorePage = (): React.ReactElement => {
                             <ul className={styles.list}>
                                 {entries.map(entry => (
                                     <li key={entry.to}>
-                                        {entry.internal ? (
-                                            <Link to={entry.to} className={styles.row}>{entry.label}</Link>
-                                        ) : (
-                                            <ClassicLink to={entry.to} className={styles.row}>{entry.label}</ClassicLink>
-                                        )}
+                                        <EntryLink entry={entry}/>
                                     </li>
                                 ))}
                             </ul>
                         </Section>
                     );
                 })}
+
+                <Section title="Appearance">
+                    <div className={styles.body}>
+                        <SegmentedControl aria-label="Theme" options={themeOptions} value={setting} onChange={setSetting}/>
+                    </div>
+                </Section>
 
                 <Section title="Links">
                     <ul className={styles.list}>

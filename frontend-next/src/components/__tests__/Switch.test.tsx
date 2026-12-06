@@ -37,6 +37,13 @@ describe("Switch", () => {
         expect(toggle).toHaveAttribute("aria-checked", "true");
     });
 
+    it("keeps its accessible name when the label is hidden for a setting row", () => {
+        render(<Switch checked={false} onChange={vi.fn()} label="Carpet boost" hideLabel/>);
+
+        expect(screen.getByRole("switch", {name: "Carpet boost"})).toBeInTheDocument();
+        expect(screen.getByText("Carpet boost")).toHaveClass(/visuallyHidden/);
+    });
+
     it("does not call onChange when disabled", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();

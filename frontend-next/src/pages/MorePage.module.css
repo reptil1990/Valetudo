@@ -1,7 +1,9 @@
-/* Columns instead of a grid so sections of different height pack without row gaps; more columns as width grows */
+/* Same tile grid as the robot pages; tiles keep their own height */
 .sections {
-    columns: 300px;
-    column-gap: var(--sp-3);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    align-items: start;
+    gap: var(--sp-3);
 }
 
 .section {
@@ -10,9 +12,7 @@
     flex-direction: column;
     min-width: 0;
     padding: var(--sp-3) 0 var(--sp-2);
-    margin-bottom: var(--sp-3);
     border-radius: var(--radius-tile);
-    break-inside: avoid;
 }
 
 .sectionTitle {

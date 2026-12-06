@@ -1,0 +1,21 @@
+.body {
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-top: var(--sp-5);
+}
+
+.actions > * {
+    flex: 1 1 8rem;
+}
+
+/* Scoped so it outranks the capsule button's own text colour regardless of stylesheet order */
+.actions .destructive {
+    color: var(--danger);
+    font-weight: 700;
+}

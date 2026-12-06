@@ -2,12 +2,19 @@ import React from "react";
 import {
     CapsuleButton,
     Chip,
+    ConfirmSheet,
     Icon,
     iconNames,
+    PageHeader,
     SegmentedControl,
+    SelectSheet,
+    SettingRow,
     Sheet,
     Skeleton,
+    Slider,
+    Stepper,
     Switch,
+    TextField,
     Tile,
     Toast,
 } from "../components";
@@ -17,6 +24,15 @@ import styles from "./ComponentGallery.module.css";
 const themeOptions: { value: ThemeMode, label: string }[] = [
     {value: "dark", label: "Dark"},
     {value: "light", label: "Light"},
+];
+
+type Suction = "low" | "medium" | "high" | "max";
+
+const suctionOptions: { value: Suction, label: string, description?: string }[] = [
+    {value: "low", label: "Quiet", description: "For daily cleaning at night"},
+    {value: "medium", label: "Standard"},
+    {value: "high", label: "Strong", description: "Better on carpets"},
+    {value: "max", label: "Turbo"},
 ];
 
 const fanOptions: { value: string, label: string }[] = [
@@ -59,6 +75,16 @@ const ComponentGallery = (): React.ReactElement => {
     const [sheetOpen, setSheetOpen] = React.useState(false);
     const [tileClicks, setTileClicks] = React.useState(0);
     const [toastVisible, setToastVisible] = React.useState(true);
+    const [suction, setSuction] = React.useState<Suction>("high");
+    const [suctionSheetOpen, setSuctionSheetOpen] = React.useState(false);
+    const [iterations, setIterations] = React.useState(1);
+    const [volume, setVolume] = React.useState(60);
+    const [committedVolume, setCommittedVolume] = React.useState(60);
+    const [robotName, setRobotName] = React.useState("Robot");
+    const [port, setPort] = React.useState("1883");
+    const [confirmOpen, setConfirmOpen] = React.useState(false);
+    const [resets, setResets] = React.useState(0);
+    const portError = /^\d+$/.test(port) && Number(port) <= 65535 ? undefined : "Must be a number up to 65535";
 
     return (
         <main className={styles.page}>
@@ -148,6 +174,94 @@ const ComponentGallery = (): React.ReactElement => {
                     <Switch label="Disabled (on)" checked disabled onChange={noop}/>
                     <Switch label="Disabled (off)" checked={false} disabled onChange={noop}/>
                 </div>
+            </Section>
+
+            <Section title="Page header">
+                <div className={styles.stack}>
+                    <PageHeader title="Quirks" subtitle="Firmware-specific settings" back/>
+                    <PageHeader
+                        title="Robot options with a long title that wraps on phones"
+                        actions={<CapsuleButton icon="retry" onClick={noop}>Refresh</CapsuleButton>}
+                    />
+                </div>
+            </Section>
+
+            <Section title="Setting rows">
+                <div className={styles.settingsGrid}>
+                    <Tile title="Cleaning">
+                        <SettingRow
+                            label="Carpet boost"
+                            description="Raises the suction on carpets"
+                            control={<Switch label="Carpet boost" hideLabel checked={carpetBoost} onChange={setCarpetBoost}/>}
+                        />
+                        <SettingRow
+                            label="Suction"
+                            control={
+                                <CapsuleButton onClick={() => setSuctionSheetOpen(true)}>
+                                    {suctionOptions.find(option => option.value === suction)?.label}
+                                </CapsuleButton>
+                            }
+                        />
+                        <SettingRow
+                            label="Iterations"
+                            description="How often each room is cleaned"
+                            control={<Stepper value={iterations} min={1} max={3} onChange={setIterations} format={value => `${value}×`}/>}
+                        />
+                        <SettingRow
+                            label="Key lock"
+                            description="Not supported by this robot"
+                            disabled
+                            control={<Switch label="Key lock" hideLabel checked={false} disabled onChange={noop}/>}
+                        />
+                    </Tile>
+                    <Tile title="Speaker">
+                        <div className={styles.stack}>
+                            <Slider
+                                label="Volume"
+                                min={0}
+                                max={100}
+                                value={volume}
+                                onChange={setVolume}
+                                onCommit={setCommittedVolume}
+                            />
+                            <p className={styles.note}>Committed: {committedVolume}</p>
+                            <Slider label="Disabled" min={0} max={100} value={30} disabled onChange={noop} onCommit={noop}/>
+                        </div>
+                    </Tile>
+                    <Tile title="Text fields">
+                        <div className={styles.stack}>
+                            <TextField label="Robot name" value={robotName} onChange={setRobotName}/>
+                            <TextField label="Port" type="number" value={port} onChange={setPort} error={portError}/>
+                            <TextField label="Disabled" value="Read only" onChange={noop} disabled/>
+                        </div>
+                    </Tile>
+                    <Tile title="Confirmation">
+                        <p className={styles.note}>Resets: {resets}</p>
+                        <div className={styles.row}>
+                            <CapsuleButton onClick={() => setConfirmOpen(true)}>Reset main brush</CapsuleButton>
+                        </div>
+                    </Tile>
+                </div>
+                <SelectSheet
+                    open={suctionSheetOpen}
+                    onClose={() => setSuctionSheetOpen(false)}
+                    title="Suction"
+                    options={suctionOptions}
+                    value={suction}
+                    onSelect={setSuction}
+                />
+                <ConfirmSheet
+                    open={confirmOpen}
+                    title="Reset main brush?"
+                    body="The remaining time starts over. Only do this after replacing the brush."
+                    confirmLabel="Reset"
+                    destructive
+                    onConfirm={() => {
+                        setResets(count => count + 1);
+                        setConfirmOpen(false);
+                    }}
+                    onCancel={() => setConfirmOpen(false)}
+                />
             </Section>
 
             <Section title="Chips">

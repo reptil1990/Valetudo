@@ -7,20 +7,22 @@ export interface SwitchProps {
     onChange: (checked: boolean) => void;
     disabled?: boolean;
     label: string;
+    /** For use inside a SettingRow, which shows the label itself; the switch keeps it as its accessible name */
+    hideLabel?: boolean;
     className?: string;
 }
 
-export const Switch = ({checked, onChange, disabled = false, label, className}: SwitchProps): React.ReactElement => {
+export const Switch = ({checked, onChange, disabled = false, label, hideLabel = false, className}: SwitchProps): React.ReactElement => {
     return (
         <button
             type="button"
             role="switch"
             aria-checked={checked}
             disabled={disabled}
-            className={cx(styles.switch, className)}
+            className={cx(styles.switch, hideLabel && styles.compact, className)}
             onClick={() => onChange(!checked)}
         >
-            <span className={styles.label}>{label}</span>
+            <span className={hideLabel ? styles.visuallyHidden : styles.label}>{label}</span>
             <span className={styles.track} aria-hidden="true">
                 <span className={styles.thumb}/>
             </span>

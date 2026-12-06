@@ -69,6 +69,23 @@ describe("AppShell", () => {
         expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", "../#/valetudo/timers");
     });
 
+    it.each([
+        ["/drive", "Drive", "../#/robot/manual_control", false],
+        ["/camera", "Camera", "../#/robot/camera", true],
+        ["/consumables", "Consumables", "../#/robot/consumables", true],
+        ["/statistics", "Statistics", "../#/robot/total_statistics", true],
+        ["/options/robot", "Robot options", "../#/options/robot", true],
+        ["/options/robot/system", "System options", "../#/options/robot/system", true],
+        ["/options/robot/quirks", "Quirks", "../#/options/robot/quirks", true],
+    ])("renders the %s placeholder with a way to the classic page", async (path, title, classicHref, back) => {
+        renderApp(path);
+
+        expect(await screen.findByRole("heading", {name: title, level: 1})).toBeInTheDocument();
+        expect(screen.getByText("This page is coming soon")).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", classicHref);
+        expect(screen.queryByRole("button", {name: "Back"}) !== null).toBe(back);
+    });
+
     it("leads from the Rooms placeholder to the new map instead of the classic one", async () => {
         renderApp("/rooms");
 

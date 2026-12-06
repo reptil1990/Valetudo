@@ -68,6 +68,10 @@ const paths = {
     expand: <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>,
     retry: <path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v5h-5"/>,
     close: <path d="M6 6l12 12M18 6 6 18"/>,
+    back: <path d="M15 4.5 7.5 12l7.5 7.5"/>,
+    check: <path d="M4.5 12.5l5 5 10-11"/>,
+    plus: <path d="M12 5v14M5 12h14"/>,
+    minus: <path d="M5 12h14"/>,
     sun: (
         <>
             <circle cx="12" cy="12" r="4"/>

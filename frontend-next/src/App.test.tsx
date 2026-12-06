@@ -17,17 +17,17 @@ const renderGallery = (): void => {
 };
 
 describe("App", () => {
-    it("renders the component gallery at /_components", () => {
+    it("renders the component gallery at /_components", async () => {
         renderGallery();
 
-        expect(screen.getByRole("heading", {name: "Components", level: 1})).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: "Components", level: 1})).toBeInTheDocument();
     });
 
     it("switches the theme setting from the gallery", async () => {
         const user = userEvent.setup();
         renderGallery();
 
-        expect(screen.getByRole("button", {name: "Light"})).toHaveAttribute("aria-pressed", "true");
+        expect(await screen.findByRole("button", {name: "Light"})).toHaveAttribute("aria-pressed", "true");
 
         await user.click(screen.getByRole("button", {name: "Dark"}));
         expect(document.documentElement).toHaveAttribute("data-theme", "dark");
