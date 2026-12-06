@@ -1,8 +1,15 @@
 import React from "react";
-import { ComingSoon } from "./ComingSoon";
+import { PageHeader } from "../components";
 
+const SystemOptions = React.lazy(() => import("./options/SystemOptions"));
+
+// Loaded on demand so the robot option pages stay out of the main chunk
 const SystemOptionsPage = (): React.ReactElement => {
-    return <ComingSoon title="System options" classicPath="/options/robot/system"/>;
+    return (
+        <React.Suspense fallback={<PageHeader title="System options" back/>}>
+            <SystemOptions/>
+        </React.Suspense>
+    );
 };
 
 export default SystemOptionsPage;
