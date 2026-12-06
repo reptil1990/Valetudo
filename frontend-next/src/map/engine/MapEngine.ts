@@ -40,6 +40,8 @@ export interface MapContent {
     segmentLabels?: boolean;
     /** 0 hides the paths. Default: 1 */
     pathOpacity?: number;
+    /** Also draws the driven path underneath with this stroke width, in map pixels. Default: none */
+    coveragePathWidth?: number;
 }
 
 export interface MapEngineOptions {
@@ -292,7 +294,7 @@ export class MapEngine {
         const rawMap = this.rawMap!;
         const paletteMode = this.paletteMode;
         const selectedSegmentIds = this.selectedSegmentIds;
-        const {segmentLabels = true, pathOpacity = 1} = this.content;
+        const {segmentLabels = true, pathOpacity = 1, coveragePathWidth} = this.content;
         const entities = this.visibleEntities(rawMap);
 
         this.runningUpdates++;
@@ -301,6 +303,20 @@ export class MapEngine {
             await this.layerManager.draw(rawMap, paletteMode);
 
             const drawables: Array<CanvasImageSource> = [this.layerManager.getCanvas()];
+
+            // Like the classic coverage map: the driven path with a thick stroke, below the regular paths
+            if (coveragePathWidth !== undefined) {
+                drawables.push(await PathDrawer.drawPaths({
+                    pathMapEntities: rawMap.entities.filter(e => {
+                        return e.type === RawMapEntityType.Path;
+                    }),
+                    mapWidth: rawMap.size.x,
+                    mapHeight: rawMap.size.y,
+                    pixelSize: rawMap.pixelSize,
+                    paletteMode: paletteMode,
+                    width: coveragePathWidth,
+                }));
+            }
 
             if (pathOpacity > 0) {
                 drawables.push(await PathDrawer.drawPaths({

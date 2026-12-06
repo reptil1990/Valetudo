@@ -1,0 +1,60 @@
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+    user-select: none;
+}
+
+.text {
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+}
+
+.itemHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+}
+
+.label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* Like the classic dialog: light monospace text on black in both themes */
+.code,
+.payload {
+    margin: 0;
+    padding: var(--sp-3);
+    border-radius: 12px;
+    background: #000000;
+    color: #ffffff;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+.payload {
+    max-height: 40vh;
+    overflow: auto;
+}
+
+.placeholder {
+    font-size: 14px;
+    color: var(--text-muted);
+}

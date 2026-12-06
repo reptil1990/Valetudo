@@ -2,6 +2,7 @@ import type { MapSegmentationProperties } from "@api/types";
 import React from "react";
 import { CapsuleButton, Skeleton, Stepper } from "../../components";
 import { plural } from "../../map/live/ActionBar";
+import { ApiRequest, ApiRequestButton } from "../../map/live/ApiRequest";
 import styles from "./Rooms.module.css";
 
 export interface StartBarProps {
@@ -15,6 +16,7 @@ export interface StartBarProps {
     pending: boolean;
     onClear: () => void;
     onStart: () => void;
+    apiRequest: ApiRequest;
 }
 
 export const StartBar = ({
@@ -28,6 +30,7 @@ export const StartBar = ({
     pending,
     onClear,
     onStart,
+    apiRequest,
 }: StartBarProps): React.ReactElement => {
     if (properties === undefined) {
         return (
@@ -63,14 +66,20 @@ export const StartBar = ({
                     </div>
                 )}
                 {didSelect && <CapsuleButton icon="close" size="lg" aria-label="Clear selection" title="Clear selection" onClick={onClear}/>}
+                <ApiRequestButton request={apiRequest} size="lg"/>
                 <CapsuleButton
+                    {...apiRequest.pressHandlers}
                     className={styles.start}
                     variant="primary"
                     size="lg"
                     icon="play"
                     loading={pending}
                     disabled={!didSelect || !canStart}
-                    onClick={onStart}
+                    onClick={event => {
+                        if (!apiRequest.isLongPressClick(event)) {
+                            onStart();
+                        }
+                    }}
                 >
                     {didSelect ? `Clean ${plural(selectedCount, "room", "rooms")}` : "Select rooms"}
                 </CapsuleButton>

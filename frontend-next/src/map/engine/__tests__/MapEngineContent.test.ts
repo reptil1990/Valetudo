@@ -141,4 +141,33 @@ describe("MapEngine map content", () => {
 
         engine.destroy();
     });
+
+    it("draws only the plain paths underneath with the coverage stroke width, then all paths as usual", async () => {
+        const engine = createEngine();
+
+        engine.setMapContent({coveragePathWidth: 5});
+        engine.setMap(map);
+        await settle();
+
+        const calls = vi.mocked(PathDrawer.drawPaths).mock.calls.map(call => call[0]);
+        expect(calls).toHaveLength(2);
+        expect(calls[0].width).toBe(5);
+        expect(calls[0].pathMapEntities.length).toBeGreaterThan(0);
+        expect(calls[0].pathMapEntities.every(e => e.type === RawMapEntityType.Path)).toBe(true);
+        expect(calls[1].width).toBeUndefined();
+        expect(calls[1].pathMapEntities.length).toBeGreaterThanOrEqual(calls[0].pathMapEntities.length);
+
+        engine.destroy();
+    });
+
+    it("draws no coverage stroke by default", async () => {
+        const engine = createEngine();
+
+        engine.setMap(map);
+        await settle();
+
+        expect(PathDrawer.drawPaths).toHaveBeenCalledTimes(1);
+
+        engine.destroy();
+    });
 });

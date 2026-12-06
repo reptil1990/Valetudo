@@ -8,6 +8,7 @@ export { Icon, iconNames } from "./Icon";
 export type { IconName, IconProps } from "./Icon";
 export { InfoBox } from "./InfoBox";
 export type { InfoBoxProps } from "./InfoBox";
+export { IntegrationHelpSheet, type IntegrationHelpSheetProps } from "./IntegrationHelpSheet";
 export { KeyValueList } from "./KeyValueList";
 export type { KeyValueListItem, KeyValueListProps } from "./KeyValueList";
 export { Markdown } from "./Markdown";

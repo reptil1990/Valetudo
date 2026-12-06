@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
@@ -7,9 +7,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     useCleanSegmentsMutation,
     useMapSegmentationPropertiesQuery,
+    useMQTTConfigurationQuery,
+    useMQTTPropertiesQuery,
     useRobotStatusQuery,
     useSegmentsQuery,
 } from "@api/hooks";
+import { sendCleanSegmentsCommand, valetudoAPI } from "@api/client";
 import { Capability, Segment } from "@api/types";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
 import RoomsPage from "../../RoomsPage";
@@ -19,6 +22,8 @@ vi.mock("@api/hooks", async importOriginal => {
         ...await importOriginal<typeof import("@api/hooks")>(),
         useCleanSegmentsMutation: vi.fn(),
         useMapSegmentationPropertiesQuery: vi.fn(),
+        useMQTTConfigurationQuery: vi.fn(),
+        useMQTTPropertiesQuery: vi.fn(),
         useRobotStatusQuery: vi.fn(),
         useSegmentsQuery: vi.fn(),
     };
@@ -74,6 +79,15 @@ const renderPage = async (fixture: Fixture = {}): Promise<void> => {
             isPending: isPending,
         };
     }) as never);
+
+    vi.mocked(useMQTTConfigurationQuery).mockReturnValue(queryResult({
+        customizations: {topicPrefix: ""},
+        identity: {identifier: ""},
+    }));
+    vi.mocked(useMQTTPropertiesQuery).mockReturnValue(queryResult({
+        defaults: {customizations: {topicPrefix: "valetudo"}, identity: {identifier: "SillyRobot"}},
+        optionalExposableCapabilities: [],
+    }));
 
     const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
     queryClient.setQueryData(["capabilities"], fixture.capabilities ?? [Capability.MapSegmentation]);
@@ -253,5 +267,50 @@ describe("RoomsPage", () => {
 
         expect(screen.getByText("This robot does not support room cleaning.")).toBeInTheDocument();
         expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    });
+
+    it("shows the API request of the start button, the same payload the live map sends", async () => {
+        await renderPage({iterationMax: 3, customOrderSupport: true});
+
+        expect(screen.getByRole("button", {name: "Show API request"})).toBeDisabled();
+
+        await userEvent.click(screen.getByRole("checkbox", {name: "Bathroom"}));
+        await userEvent.click(screen.getByRole("checkbox", {name: "Kitchen"}));
+        await userEvent.click(screen.getByRole("button", {name: "Show API request"}));
+
+        const dialog = screen.getByRole("dialog", {name: "Connect with other applications"});
+        expect(within(dialog).getByText(
+            "To start a cleanup of the currently selected segments with the currently configured parameters via MQTT or REST, simply use this payload."
+        )).toBeInTheDocument();
+        expect(within(dialog).getByText("valetudo/SillyRobot/MapSegmentationCapability/clean/set")).toBeInTheDocument();
+        const shown = within(dialog).getByTestId("integration-payload").textContent;
+
+        await userEvent.click(within(dialog).getByRole("button", {name: "Close"}));
+        await userEvent.click(startButton());
+
+        const put = vi.spyOn(valetudoAPI, "put").mockResolvedValue({data: undefined});
+        await sendCleanSegmentsCommand(mutate.mock.calls[0][0]);
+        expect(shown).toBe(JSON.stringify(put.mock.calls[0][1], null, 2));
+        put.mockRestore();
+    });
+
+    it("opens the API request on a long press of the start button without starting", async () => {
+        await renderPage();
+        await userEvent.click(screen.getByRole("checkbox", {name: "Kitchen"}));
+        vi.useFakeTimers();
+
+        try {
+            fireEvent.pointerDown(startButton(), {button: 0});
+            act(() => {
+                vi.advanceTimersByTime(500);
+            });
+            fireEvent.pointerUp(startButton(), {button: 0});
+            fireEvent.click(startButton(), {detail: 1});
+        } finally {
+            vi.useRealTimers();
+        }
+
+        expect(screen.getByRole("dialog", {name: "Connect with other applications"})).toBeInTheDocument();
+        expect(mutate).not.toHaveBeenCalled();
     });
 });
