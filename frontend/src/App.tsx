@@ -18,7 +18,8 @@ const queryClient = new QueryClient();
 
 const App = (): React.ReactElement => {
     const prefersDarkMode = useMediaQuery("(prefers-color-scheme: dark)");
-    const [paletteMode, setPaletteMode] = useLocalStorage<PaletteMode>("palette-mode", prefersDarkMode ? "dark" : "light");
+    const [storedPaletteMode, setPaletteMode] = useLocalStorage<PaletteMode>("palette-mode", prefersDarkMode ? "dark" : "light");
+    const paletteMode: PaletteMode = storedPaletteMode === "dark" || storedPaletteMode === "light" ? storedPaletteMode : (prefersDarkMode ? "dark" : "light");
 
     const theme = React.useMemo(
         () => {

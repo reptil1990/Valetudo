@@ -10,8 +10,8 @@ interface ThemeContextValue {
     setSetting: (setting: ThemeSetting) => void;
 }
 
-// Shared with the classic UI, which stores JSON-encoded "light" or "dark" here
-const STORAGE_KEY = "palette-mode";
+// Not "palette-mode": that key belongs to the classic UI, which cannot handle "auto"
+const STORAGE_KEY = "valetudo-next-palette-mode";
 
 const ThemeContext = React.createContext<ThemeContextValue | null>(null);
 
@@ -40,12 +40,7 @@ export const ThemeProvider = ({children}: { children: React.ReactNode }): React.
     }, [mode]);
 
     const setSetting = React.useCallback((next: ThemeSetting) => {
-        // Removing the key for auto lets the classic UI fall back to the system preference as well
-        if (next === "auto") {
-            window.localStorage.removeItem(STORAGE_KEY);
-        } else {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        }
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         setSettingState(next);
     }, []);
 

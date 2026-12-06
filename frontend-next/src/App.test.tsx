@@ -37,7 +37,8 @@ describe("App", () => {
 
         await user.click(screen.getByRole("button", {name: "Dark"}));
         expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-        expect(window.localStorage.getItem("palette-mode")).toBe(JSON.stringify("dark"));
+        expect(window.localStorage.getItem("valetudo-next-palette-mode")).toBe(JSON.stringify("dark"));
+        expect(window.localStorage.getItem("palette-mode")).toBeNull();
 
         await user.click(screen.getByRole("button", {name: "Light"}));
         expect(document.documentElement).toHaveAttribute("data-theme", "light");

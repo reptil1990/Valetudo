@@ -60,7 +60,8 @@ describe("ValetudoOptionsPage", () => {
         await user.click(within(theme).getByRole("button", {name: "Dark"}));
         expect(within(theme).getByRole("button", {name: "Dark"})).toHaveAttribute("aria-pressed", "true");
         expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-        expect(window.localStorage.getItem("palette-mode")).toBe("\"dark\"");
+        expect(window.localStorage.getItem("valetudo-next-palette-mode")).toBe("\"dark\"");
+        expect(window.localStorage.getItem("palette-mode")).toBeNull();
 
         await user.click(within(theme).getByRole("button", {name: "Light"}));
         expect(document.documentElement).toHaveAttribute("data-theme", "light");

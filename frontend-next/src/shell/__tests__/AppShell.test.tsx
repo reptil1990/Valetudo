@@ -177,7 +177,8 @@ describe("AppShell", () => {
 
         await user.click(screen.getByRole("button", {name: "Dark"}));
         expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-        expect(window.localStorage.getItem("palette-mode")).toBe(JSON.stringify("dark"));
+        expect(window.localStorage.getItem("valetudo-next-palette-mode")).toBe(JSON.stringify("dark"));
+        expect(window.localStorage.getItem("palette-mode")).toBeNull();
         expect(screen.getByRole("button", {name: "Dark"})).toHaveAttribute("aria-pressed", "true");
     });
 });
