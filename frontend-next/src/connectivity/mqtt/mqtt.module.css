@@ -1,0 +1,40 @@
+.withHelp {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.help {
+    padding: 0 var(--sp-4);
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.previewIntro {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.preview {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    user-select: text;
+}
+
+.prefix {
+    color: var(--warn);
+    font-weight: 700;
+}
+
+.identifier {
+    color: var(--ok);
+    font-weight: 700;
+}
+
+.focused {
+    border-radius: 4px;
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+}

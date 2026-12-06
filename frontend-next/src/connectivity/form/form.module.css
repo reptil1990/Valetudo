@@ -1,0 +1,123 @@
+.field {
+    composes: field from "../../components/TextField.module.css";
+}
+
+.disabled {
+    composes: disabled from "../../components/TextField.module.css";
+}
+
+.label {
+    composes: label from "../../components/TextField.module.css";
+}
+
+.input {
+    composes: input from "../../components/TextField.module.css";
+}
+
+.invalid {
+    composes: invalid from "../../components/TextField.module.css";
+}
+
+.error {
+    composes: error from "../../components/TextField.module.css";
+}
+
+.help {
+    padding: 0 var(--sp-4);
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.input[readonly] {
+    color: var(--text-muted);
+}
+
+.areaControl {
+    position: relative;
+    min-width: 0;
+}
+
+/* Three to ten lines, like the old page's multi-line inputs */
+.area {
+    display: block;
+    min-height: calc(3lh + 2 * var(--sp-3));
+    max-height: calc(10lh + 2 * var(--sp-3));
+    padding: var(--sp-3) var(--sp-4);
+    border-radius: 16px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    resize: vertical;
+    field-sizing: content;
+}
+
+.areaControl .area:has(+ .toggle) {
+    padding-right: 52px;
+}
+
+.masked {
+    -webkit-text-security: disc;
+}
+
+.toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.toggle:hover:not(:disabled) {
+    color: var(--text);
+}
+
+.toggle:disabled {
+    cursor: default;
+}
+
+/*
+ * Stays reachable while the page scrolls: above the phone tab bar (its 12 px offset, 66 px height and a gap),
+ * on desktop at the window's bottom right.
+ */
+.saveBar {
+    composes: surface from "../../design/glass.module.css";
+    position: sticky;
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-3);
+    padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
+    border-radius: 32px;
+}
+
+@media (min-width: 750px) {
+    .saveBar {
+        bottom: var(--sp-5);
+        align-self: flex-end;
+        width: min(100%, 560px);
+    }
+}
+
+.saveStatus {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.saveButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-left: auto;
+}
