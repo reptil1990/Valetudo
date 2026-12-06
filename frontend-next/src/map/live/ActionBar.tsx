@@ -21,29 +21,31 @@ export const plural = (count: number, singular: string, pluralForm: string): str
 
 export interface ActionBarProps {
     hint?: string;
+    /** Without its own glass, for a bar that sits inside a tile instead of floating over the map */
+    inline?: boolean;
     children: React.ReactNode;
 }
 
-export const ActionBar = ({hint, children}: ActionBarProps): React.ReactElement => {
+export const ActionBar = ({hint, inline = false, children}: ActionBarProps): React.ReactElement => {
     return (
-        <div className={styles.bar} role="group" aria-label="Map actions">
+        <div className={inline ? styles.inline : styles.bar} role="group" aria-label="Map actions">
             {hint !== undefined && <p className={styles.hint}>{hint}</p>}
             <div className={styles.buttons}>{children}</div>
         </div>
     );
 };
 
-export const ActionBarLoading = (): React.ReactElement => {
+export const ActionBarLoading = ({inline = false}: { inline?: boolean }): React.ReactElement => {
     return (
-        <div className={styles.bar} aria-busy="true">
+        <div className={inline ? styles.inline : styles.bar} aria-busy="true">
             <Skeleton height={44}/>
         </div>
     );
 };
 
-export const ActionBarError = ({what, onRetry}: { what: string, onRetry: () => void }): React.ReactElement => {
+export const ActionBarError = ({what, onRetry, inline = false}: { what: string, onRetry: () => void, inline?: boolean }): React.ReactElement => {
     return (
-        <div className={styles.bar} role="group" aria-label="Map actions">
+        <div className={inline ? styles.inline : styles.bar} role="group" aria-label="Map actions">
             <div className={styles.buttons}>
                 <p className={styles.error}>Couldn&apos;t load the {what} settings</p>
                 <CapsuleButton icon="retry" onClick={onRetry}>Retry</CapsuleButton>

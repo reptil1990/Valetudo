@@ -9,6 +9,13 @@
     pointer-events: auto;
 }
 
+.inline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    width: 100%;
+}
+
 /* The primary action comes last and takes the rest of the row, or a row of its own when space runs out */
 .buttons {
     display: flex;

@@ -103,6 +103,15 @@ const createEngine = (): MapEngine => {
     return new MapEngine(canvas);
 };
 
+const createTapOnlyEngine = (): { engine: MapEngine, canvas: HTMLCanvasElement } => {
+    const canvas = document.createElement("canvas");
+    Object.defineProperty(canvas, "clientWidth", {get: () => 400});
+    Object.defineProperty(canvas, "clientHeight", {get: () => 300});
+    vi.spyOn(canvas, "getContext").mockReturnValue({} as never);
+
+    return {engine: new MapEngine(canvas, {tapOnly: true}), canvas: canvas};
+};
+
 const tap = (x: number, y: number): void => {
     touchHandlers[touchHandlers.length - 1].dispatchEvent(new TapTouchHandlerEvent(x, y, 50));
 };
@@ -241,6 +250,24 @@ describe("MapEngine", () => {
 
         expect(layerManager.setSegmentColorOverrides).toHaveBeenLastCalledWith({});
         expect(layerManager.draw.mock.calls.length).toBe(drawsBefore + 2);
+
+        engine.destroy();
+    });
+
+    it("turns clicks into taps but leaves dragging and scrolling to the page when only taps are wanted", () => {
+        const {engine, canvas} = createTapOnlyEngine();
+        const onSegment = vi.fn();
+        engine.on("tap-segment", onSegment);
+        engine.setMap(map);
+
+        expect(touchHandlers).toHaveLength(0);
+
+        canvas.dispatchEvent(new MouseEvent("click", {clientX: 695, clientY: 680}));
+        expect(onSegment).toHaveBeenCalledWith("3");
+
+        const wheel = new WheelEvent("wheel", {deltaY: -100, cancelable: true});
+        canvas.dispatchEvent(wheel);
+        expect(wheel.defaultPrevented).toBe(false);
 
         engine.destroy();
     });

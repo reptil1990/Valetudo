@@ -11,13 +11,15 @@ export interface InteractiveMapProps {
     engineRef?: MutableRefObject<MapEngine | null>;
     /** Called once per engine, after it received the map */
     onReady?: (engine: MapEngine) => void;
+    /** Taps only, the page keeps scrolling over the map */
+    tapOnly?: boolean;
     className?: string;
 }
 
 // A pannable, zoomable map that fills its container; pages drive it through the MapEngine
-export const InteractiveMap = ({rawMap, engineRef, onReady, className}: InteractiveMapProps): React.ReactElement => {
+export const InteractiveMap = ({rawMap, engineRef, onReady, tapOnly = false, className}: InteractiveMapProps): React.ReactElement => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const engine = useMapEngine(canvasRef, rawMap, {interactive: true});
+    const engine = useMapEngine(canvasRef, rawMap, {interactive: true, tapOnly: tapOnly});
     const onReadyRef = useRef(onReady);
 
     useEffect(() => {
@@ -43,7 +45,7 @@ export const InteractiveMap = ({rawMap, engineRef, onReady, className}: Interact
 
     return (
         <div className={cx(styles.container, className)}>
-            <canvas ref={canvasRef} className={styles.canvas}/>
+            <canvas ref={canvasRef} className={tapOnly ? styles.tapCanvas : styles.canvas}/>
         </div>
     );
 };

@@ -1,5 +1,4 @@
 import { useMapSegmentationPropertiesQuery, useRobotMapQuery } from "@api/hooks";
-import { RawMapLayerType } from "@api/RawMapData";
 import { Capability } from "@api/types";
 import GoToTargetClientStructure from "@classic/map/structures/client_structures/GoToTargetClientStructure";
 import ZoneClientStructure from "@classic/map/structures/client_structures/ZoneClientStructure";
@@ -14,6 +13,7 @@ import GoToActions from "./live/GoToActions";
 import MapToolbar from "./live/MapToolbar";
 import ModeSwitcher, { LiveMapMode } from "./live/ModeSwitcher";
 import SegmentActions from "./live/SegmentActions";
+import { useSegmentSelection } from "./live/useSegmentSelection";
 import ZoneActions from "./live/ZoneActions";
 import { ObstacleDetails, ObstacleSheet } from "./ObstacleSheet";
 import styles from "./LiveMapPage.module.css";
@@ -59,15 +59,10 @@ const LiveMapPage = (): React.ReactElement => {
     }) ?? modes[0];
 
     const [engine, setEngine] = React.useState<MapEngine | null>(null);
-    const [selectedSegments, setSelectedSegments] = React.useState<string[]>([]);
+    const {selected: selectedSegments, apply: applySelection} = useSegmentSelection(engine, rawMap, mode === "segments", showOrder);
     const [zones, setZones] = React.useState<ZoneClientStructure[]>([]);
     const [goToTarget, setGoToTarget] = React.useState<GoToTargetClientStructure | undefined>(undefined);
     const [obstacle, setObstacle] = React.useState<ObstacleDetails | null>(null);
-
-    const applySelection = React.useCallback((ids: string[]) => {
-        engine?.setSelectedSegments(ids, showOrder);
-        setSelectedSegments(ids);
-    }, [engine, showOrder]);
 
     const removeStructures = React.useCallback((type: string) => {
         engine?.getClientStructures().filter(s => {
@@ -76,14 +71,6 @@ const LiveMapPage = (): React.ReactElement => {
             engine.removeClientStructure(s);
         });
     }, [engine]);
-
-    React.useEffect(() => {
-        if (engine === null) {
-            return;
-        }
-
-        engine.setSelectedSegments(engine.getSelectedSegments(), showOrder);
-    }, [engine, showOrder]);
 
     React.useEffect(() => {
         if (engine === null) {
@@ -122,44 +109,13 @@ const LiveMapPage = (): React.ReactElement => {
         // Zones are dragged and resized; everywhere else a drag pans the map
         engine.setInteractionMode(mode === "zones" ? "structures" : "view");
 
-        if (mode === "segments") {
-            return engine.on("tap-segment", id => {
-                const selected = engine.getSelectedSegments();
-
-                applySelection(selected.includes(id) ? selected.filter(s => {
-                    return s !== id;
-                }) : [...selected, id]);
-            });
-        }
-
         if (mode === "goto") {
             return engine.on("tap-map", point => {
                 removeStructures(GoToTargetClientStructure.TYPE);
                 engine.addClientStructure(new GoToTargetClientStructure(point.x, point.y));
             });
         }
-    }, [engine, mode, applySelection, removeStructures]);
-
-    // Like the classic map, rooms that disappeared with a map update are no longer selected
-    React.useEffect(() => {
-        if (engine === null || rawMap === undefined) {
-            return;
-        }
-
-        const existing = rawMap.layers.filter(l => {
-            return l.type === RawMapLayerType.Segment;
-        }).map(l => {
-            return l.metaData.segmentId;
-        });
-        const selected = engine.getSelectedSegments();
-        const kept = selected.filter(id => {
-            return existing.includes(id);
-        });
-
-        if (kept.length !== selected.length) {
-            applySelection(kept);
-        }
-    }, [engine, rawMap, applySelection]);
+    }, [engine, mode, removeStructures]);
 
     const changeMode = (next: LiveMapMode): void => {
         applySelection([]);

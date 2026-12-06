@@ -215,3 +215,28 @@
     border-radius: 14px;
     overflow: hidden;
 }
+
+/* Room picking: the action bar floats over the bottom of the map, as on the live map */
+.pickerArea {
+    position: relative;
+}
+
+.mapActions {
+    position: absolute;
+    left: var(--sp-3);
+    right: var(--sp-3);
+    bottom: var(--sp-3);
+    z-index: 1;
+}
+
+.mapPicker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.mapPhonePicker {
+    height: 240px;
+    border-radius: 14px;
+    overflow: hidden;
+}

@@ -53,6 +53,8 @@ export interface MapOverlay {
 export interface MapEngineOptions {
     /** Without interaction the map ignores input and always fits itself to its canvas. Default: true */
     interactive?: boolean;
+    /** Interactive, but only taps: no pan or zoom, so that a drag over the map still scrolls the page. Default: false */
+    tapOnly?: boolean;
 }
 
 type Listeners = { [E in keyof MapEngineEvents]: Set<MapEngineEvents[E]> };
@@ -76,6 +78,7 @@ const sameSegmentColors = (a: SegmentColorOverrides, b: SegmentColorOverrides): 
 
 export class MapEngine {
     private readonly interactive: boolean;
+    private readonly tapOnly: boolean;
     private readonly ctxWrapper: Canvas2DContextTrackingWrapper;
     private readonly layerManager = new MapLayerManager(LAYER_COLORS);
     private readonly structureManager = new StructureManager();
@@ -119,6 +122,7 @@ export class MapEngine {
 
     constructor(private readonly canvas: HTMLCanvasElement, options: MapEngineOptions = {}) {
         this.interactive = options.interactive ?? true;
+        this.tapOnly = options.tapOnly ?? false;
         this.ctxWrapper = new Canvas2DContextTrackingWrapper(canvas.getContext("2d")!);
         this.applyCanvasSize();
 
@@ -128,7 +132,9 @@ export class MapEngine {
         this.resizeObserver.observe(canvas);
         document.addEventListener("visibilitychange", this.onVisibilityChange);
 
-        if (this.interactive) {
+        if (this.interactive && this.tapOnly) {
+            this.canvas.addEventListener("click", this.onClick);
+        } else if (this.interactive) {
             this.registerInteractionHandlers();
         }
     }
@@ -262,6 +268,7 @@ export class MapEngine {
         this.resizeObserver.disconnect();
         document.removeEventListener("visibilitychange", this.onVisibilityChange);
         this.canvas.removeEventListener("wheel", this.onWheel);
+        this.canvas.removeEventListener("click", this.onClick);
         cancelAnimationFrame(this.frame);
         clearTimeout(this.scrollTimeout);
         Object.values(this.listeners).forEach(l => {
@@ -575,7 +582,8 @@ export class MapEngine {
         const touchHandler = new TouchHandler(this.canvas);
 
         touchHandler.addEventListener(TapTouchHandlerEvent.TYPE, evt => {
-            this.onTap(evt as TapTouchHandlerEvent);
+            const {x0, y0} = evt as TapTouchHandlerEvent;
+            this.onTap(x0, y0);
         });
 
         touchHandler.addEventListener(PanStartTouchHandlerEvent.TYPE, evt => {
@@ -614,13 +622,18 @@ export class MapEngine {
         };
     }
 
-    private onTap(evt: TapTouchHandlerEvent): void {
+    // The browser only clicks after a tap, not after a scroll or a pinch
+    private readonly onClick = (evt: MouseEvent): void => {
+        this.onTap(evt.clientX, evt.clientY);
+    };
+
+    private onTap(clientX: number, clientY: number): void {
         // An engine torn down by StrictMode still receives events from its touch handler on the same canvas
         if (this.destroyed || this.rawMap === undefined) {
             return;
         }
 
-        const tappedPoint = this.relativeToCanvas(evt.x0, evt.y0);
+        const tappedPoint = this.relativeToCanvas(clientX, clientY);
         const transform = this.ctxWrapper.getTransform();
         const scaleFactor = this.ctxWrapper.getScaleFactor().scaleX;
         let drawRequested = false;

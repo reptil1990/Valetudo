@@ -8,6 +8,8 @@ import { usePaletteMode } from "./usePaletteMode";
 export interface MapEngineHookOptions {
     /** Default: true */
     interactive?: boolean;
+    /** Default: false */
+    tapOnly?: boolean;
     /** Default: the document's theme */
     paletteMode?: PaletteMode;
 }
@@ -19,6 +21,7 @@ export const useMapEngine = (
     options: MapEngineHookOptions = {}
 ): MapEngine | null => {
     const interactive = options.interactive ?? true;
+    const tapOnly = options.tapOnly ?? false;
     const documentPaletteMode = usePaletteMode();
     const paletteMode = options.paletteMode ?? documentPaletteMode;
     const [engine, setEngine] = useState<MapEngine | null>(null);
@@ -32,13 +35,13 @@ export const useMapEngine = (
             return;
         }
 
-        const instance = new MapEngine(canvas, {interactive: interactive});
+        const instance = new MapEngine(canvas, {interactive: interactive, tapOnly: tapOnly});
         setEngine(instance);
 
         return () => {
             instance.destroy();
         };
-    }, [canvasRef, interactive]);
+    }, [canvasRef, interactive, tapOnly]);
 
     // Before setMap, so that the first render already uses the right palette
     useEffect(() => {

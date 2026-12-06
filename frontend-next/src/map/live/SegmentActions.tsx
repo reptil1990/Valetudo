@@ -9,9 +9,11 @@ import { segmentCleanRequest } from "./integrationRequests";
 export interface SegmentActionsProps {
     segments: string[];
     onClear: () => void;
+    /** Inside a tile and without the API button; the start button's long press still shows the request */
+    compact?: boolean;
 }
 
-const SegmentActions = ({segments, onClear}: SegmentActionsProps): React.ReactElement => {
+const SegmentActions = ({segments, onClear, compact = false}: SegmentActionsProps): React.ReactElement => {
     const [iterationCount, setIterationCount] = React.useState(1);
     const {data: properties, isError, refetch} = useMapSegmentationPropertiesQuery();
     const {mutate: cleanSegments, isPending} = useCleanSegmentsMutation({onSuccess: onClear});
@@ -29,20 +31,20 @@ const SegmentActions = ({segments, onClear}: SegmentActionsProps): React.ReactEl
 
     if (properties === undefined) {
         return isError ?
-            <ActionBarError what="room" onRetry={() => {
+            <ActionBarError what="room" inline={compact} onRetry={() => {
                 void refetch();
             }}/> :
-            <ActionBarLoading/>;
+            <ActionBarLoading inline={compact}/>;
     }
 
     return (
         <>
-            <ActionBar hint={didSelectSegments && !canStart ? "Cannot start room cleaning while the robot is busy" : undefined}>
+            <ActionBar inline={compact} hint={didSelectSegments && !canStart ? "Cannot start room cleaning while the robot is busy" : undefined}>
                 {didSelectSegments && <CapsuleButton icon="close" onClick={onClear}>Clear</CapsuleButton>}
                 {properties.iterationCount.max > 1 && (
                     <IterationStepper value={iterationCount} max={properties.iterationCount.max} onChange={setIterationCount}/>
                 )}
-                <ApiRequestButton request={apiRequest}/>
+                {!compact && <ApiRequestButton request={apiRequest}/>}
                 <CapsuleButton
                     {...apiRequest.pressHandlers}
                     variant="primary"
