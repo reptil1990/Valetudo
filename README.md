@@ -11,13 +11,23 @@
 
 A completely new web UI in a glass-tile look, built from scratch without a UI library. It lives next to the classic UI and covers the same features.
 
-- **Dashboard home:** tiles for the robot's state with Start / Pause / Stop / Dock, fan speed, water usage, mode, dock, next timer and the map. Tiles the robot does not support are simply not shown.
+- **Dashboard home:** tiles for the robot's state with Start / Pause / Stop / Dock, fan speed, water usage, mode, dock, next timer and the map, where rooms can be selected and cleaned directly (on phones the map tile only reacts to taps, so the page still scrolls). Tiles the robot does not support are simply not shown.
 - **Map:** live map with room, zone and go-to actions, map editing (rename / join / split rooms, virtual walls, no-go and no-mop zones, annotations), coverage and spectator map.
 - **Map look:** room labels as pills with name and area, a round robot marker with view direction, new charger marker, virtual walls with handles.
 - **Rooms page:** tick the rooms to clean and start, without touching the map. Each room can be given a fixed map colour, stored on the robot.
 - **Everything else:** manual control (joystick, D-pad, keyboard, gyro), camera, consumables, statistics, robot / system options, quirks, timers, connectivity (Wi-Fi, MQTT, NTP, network advertisement, auth), updater, log, system information, events, provisioning.
 - **Integration help:** long-press a start button (or use the "API" button) to see the REST request and the MQTT topic and payload behind it.
 - **Phone and desktop:** floating tab bar on phones, navigation rail and full-width layouts on desktop. Light and dark theme, following the device or set manually.
+
+<img width="800" src="./assets/screenshots/glass/desktop-home-map-rooms.png" alt="Glass home on desktop with two rooms selected on the map panel" />
+
+<img width="200" src="./assets/screenshots/glass/phone-home-map-rooms.png" alt="Home on a phone with two rooms selected on the map tile" /> <img width="200" src="./assets/screenshots/glass/phone-live-map-rooms.png" alt="Live map on a phone with two rooms selected" /> <img width="200" src="./assets/screenshots/glass/phone-rooms.png" alt="Rooms page with a custom room colour" /> <img width="200" src="./assets/screenshots/glass/phone-drive.png" alt="Manual control with the joystick" />
+
+<img width="800" src="./assets/screenshots/glass/desktop-live-map.png" alt="Live map on desktop with two rooms selected" />
+
+<img width="800" src="./assets/screenshots/glass/desktop-map-editor-mirrors-windows.png" alt="Map editor in Mirrors and windows mode: the area behind the line is marked for removal" />
+
+<img width="800" src="./assets/screenshots/glass/desktop-home-light.png" alt="Glass home in the light theme" />
 
 ### Choosing the interface
 
@@ -53,7 +63,7 @@ See [CHANGELOG.md](./CHANGELOG.md) for the history of this fork.
 ### Known limitations of the Glass interface
 
 - Tested on a Roborock S5 and against Valetudo's mock robot. Camera stream, obstacle images, dock and mop settings have not been verified on a real robot yet.
-- The map keeps the classic pixel rendering. Room labels have a fixed on-screen size and overlap when zoomed far out.
+- The map keeps the classic pixel rendering. Room labels have a fixed on-screen size and overlap when zoomed far out, most noticeably on the small phone home map.
 - Mirror / window lines and per-room colours have been tried against the mock robot only so far.
 - New features added upstream to the classic interface do not appear in the Glass interface automatically.
 

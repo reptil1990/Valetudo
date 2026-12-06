@@ -15,6 +15,7 @@ A second, completely new web interface in a glass-tile look. It is built from sc
 
 **Home**
 - Dashboard of tiles: robot state with Start / Pause / Stop / Dock, battery, current statistics, fan speed, water usage, operation mode, dock state, next timer and the map.
+- Rooms can be selected on the home map and cleaned from there. Desktop: map panel with pan and zoom and a floating action bar (Clear, iterations, API, "Clean N rooms"). Phone: the map tile only reacts to taps so the page still scrolls, the actions sit below the map, "Open map" opens the full map. Robots without room cleaning keep the plain map tile.
 - Tiles for things the robot cannot do are not shown; the grid closes up.
 - A tile that fails to load shows "Couldn't load" with a retry instead of taking the page down.
 
