@@ -5,13 +5,46 @@
 > This fork is not affiliated with or endorsed by the Valetudo project.
 > Do **not** ask the upstream project or its community for support with this fork, and do not report bugs of this fork upstream.
 
-## Changes compared to upstream
+## What this fork adds
+
+### A second user interface: "Glass"
+
+A completely new web UI in a glass-tile look, built from scratch without a UI library. It lives next to the classic UI and covers the same features.
+
+- **Dashboard home:** tiles for the robot's state with Start / Pause / Stop / Dock, fan speed, water usage, mode, dock, next timer and the map. Tiles the robot does not support are simply not shown.
+- **Map:** live map with room, zone and go-to actions, map editing (rename / join / split rooms, virtual walls, no-go and no-mop zones, annotations), coverage and spectator map.
+- **Rooms page:** tick the rooms to clean and start, without touching the map.
+- **Everything else:** manual control (joystick, D-pad, keyboard, gyro), camera, consumables, statistics, robot / system options, quirks, timers, connectivity (Wi-Fi, MQTT, NTP, network advertisement, auth), updater, log, system information, events, provisioning.
+- **Integration help:** long-press a start button (or use the "API" button) to see the REST request and the MQTT topic and payload behind it.
+- **Phone and desktop:** floating tab bar on phones, navigation rail and full-width layouts on desktop. Light and dark theme, following the device or set manually.
+
+### Choosing the interface
+
+Both interfaces are shipped in the same binary and talk to the same robot.
+
+| Address | Interface |
+|---|---|
+| `http://<robot>/` | the default interface (classic unless changed) |
+| `http://<robot>/classic/` | always the classic interface |
+| `http://<robot>/next/` | always the Glass interface |
+
+The default is set under *Options → Valetudo → Default user interface* in either interface and is stored on the robot, so it applies to every device. The classic interface remains the default until you change it.
+
+### Other changes
 
 - **Updater:** The built-in updater fetches releases from this fork instead of upstream. Fork versions carry an `-rN` suffix (e.g. `2026.10.0-r2`).
 - **Mova V50 Ultra:** Added the "Fan Speed Turbo" quirk (one-time higher suction power), already available upstream for the X40/L40/P10.
-- **Webserver:** Optional HTTPS server (`webserver.https` in the config, disabled by default) running alongside plain HTTP. `util/generate_https_cert.ps1` creates a local CA and a matching robot certificate.
-- **UI:** New "Gyro" input mode for manual control: hold the button and tilt the phone to drive. Requires HTTPS (see above); the phone's orientation when pressing the button is used as neutral position.
-- **UI:** Removed the "AI Assistant" (ELIZA chatbot easter egg) including its menu entry, help text and the `eliza-as-promised` dependency.
+- **Webserver:** Optional HTTPS server (`webserver.https` in the config, disabled by default) running alongside plain HTTP. `util/generate_https_cert.ps1` creates a name-constrained local CA and a matching robot certificate.
+- **Manual control:** "Gyro" input mode in both interfaces: hold the button and tilt the phone to drive. Requires HTTPS; the phone's orientation when pressing the button is the neutral position.
+- **Removed:** the "AI Assistant" (ELIZA chatbot easter egg). The Glass interface also leaves out the upstream joke pages (Analytics, Activation).
+
+See [CHANGELOG.md](./CHANGELOG.md) for the history of this fork.
+
+### Known limitations of the Glass interface
+
+- Tested on a Roborock S5 and against Valetudo's mock robot. Camera stream, obstacle images, dock and mop settings have not been verified on a real robot yet.
+- The map keeps the classic pixel rendering and structure icons; only colours and controls are new.
+- New features added upstream to the classic interface do not appear in the Glass interface automatically.
 
 Everything below is the original upstream README.
 
