@@ -1,0 +1,10 @@
+/* Shown without the app shell, so the page brings its own padding */
+.screen {
+    padding: var(--sp-4) var(--sp-3) var(--sp-6);
+}
+
+@media (min-width: 750px) {
+    .screen {
+        padding: var(--sp-6) var(--sp-5);
+    }
+}

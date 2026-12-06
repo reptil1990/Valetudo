@@ -5,7 +5,11 @@ import {
     ConfirmSheet,
     Icon,
     iconNames,
+    InfoBox,
+    KeyValueList,
+    Markdown,
     PageHeader,
+    PasswordField,
     SegmentedControl,
     SelectSheet,
     SettingRow,
@@ -41,6 +45,20 @@ const fanOptions: { value: string, label: string }[] = [
     {value: "high", label: "Strong"},
     {value: "max", label: "Turbo"},
 ];
+
+const sampleMarkdown = `### 2026.12.0
+
+Highlights of this release:
+
+- **Faster** map rendering
+- ~~Legacy~~ settings removed, see the [docs](https://valetudo.cloud)
+
+| Robot | Status |
+| --- | --- |
+| Dreame L10s Ultra | Supported |
+
+Made with <a href="https://github.com/Hypfer/Valetudo">raw HTML</a> too.<br/>Inline \`code\` works.
+`;
 
 const noop = (): void => {
     /* gallery buttons without behaviour */
@@ -82,6 +100,7 @@ const ComponentGallery = (): React.ReactElement => {
     const [committedVolume, setCommittedVolume] = React.useState(60);
     const [robotName, setRobotName] = React.useState("Robot");
     const [port, setPort] = React.useState("1883");
+    const [password, setPassword] = React.useState("hunter2");
     const [confirmOpen, setConfirmOpen] = React.useState(false);
     const [resets, setResets] = React.useState(0);
     const portError = /^\d+$/.test(port) && Number(port) <= 65535 ? undefined : "Must be a number up to 65535";
@@ -233,7 +252,24 @@ const ComponentGallery = (): React.ReactElement => {
                             <TextField label="Robot name" value={robotName} onChange={setRobotName}/>
                             <TextField label="Port" type="number" value={port} onChange={setPort} error={portError}/>
                             <TextField label="Disabled" value="Read only" onChange={noop} disabled/>
+                            <PasswordField
+                                label="Password"
+                                value={password}
+                                onChange={setPassword}
+                                error={password === "" ? "A password is required" : undefined}
+                            />
+                            <PasswordField label="Password (disabled)" value="secret" onChange={noop} disabled/>
                         </div>
+                    </Tile>
+                    <Tile title="Key-value list">
+                        <KeyValueList
+                            items={[
+                                {label: "Valetudo", value: "2026.12.0"},
+                                {label: "Commit", value: "54433018"},
+                                {label: "Uptime", value: "3 days, 4 hours"},
+                                {label: "A label that is long enough to wrap", value: "and a value that wraps as well on narrow phones"},
+                            ]}
+                        />
                     </Tile>
                     <Tile title="Confirmation">
                         <p className={styles.note}>Resets: {resets}</p>
@@ -262,6 +298,22 @@ const ComponentGallery = (): React.ReactElement => {
                     }}
                     onCancel={() => setConfirmOpen(false)}
                 />
+            </Section>
+
+            <Section title="Info boxes">
+                <div className={styles.settingsGrid}>
+                    <InfoBox variant="info">Changes are applied after a restart of Valetudo.</InfoBox>
+                    <InfoBox variant="warning" title="Careful">
+                        Enabling authentication without remembering the password locks you out of this UI.
+                    </InfoBox>
+                    <InfoBox variant="error" title="Update failed">The robot must be docked to apply an update.</InfoBox>
+                </div>
+            </Section>
+
+            <Section title="Markdown">
+                <Tile>
+                    <Markdown>{sampleMarkdown}</Markdown>
+                </Tile>
             </Section>
 
             <Section title="Chips">

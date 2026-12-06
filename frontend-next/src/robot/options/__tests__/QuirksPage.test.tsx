@@ -92,6 +92,16 @@ describe("QuirksPage", () => {
         expect(await screen.findByText("No quirks. You might want to reload")).toBeInTheDocument();
     });
 
+    it("explains that a robot without the quirks capability has no quirks", async () => {
+        renderWithApi(<QuirksPage/>, []);
+
+        expect(await screen.findByText("This robot has no quirks.")).toBeInTheDocument();
+        expect(screen.getByRole("heading", {name: "Quirks", level: 1})).toBeInTheDocument();
+        expect(screen.queryByText("Error loading quirks.")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", {name: "Refresh"})).not.toBeInTheDocument();
+        expect(client.fetchQuirks).not.toHaveBeenCalled();
+    });
+
     it("reports a loading error", async () => {
         vi.mocked(client.fetchQuirks).mockRejectedValueOnce(new Error("offline"));
         renderPage();

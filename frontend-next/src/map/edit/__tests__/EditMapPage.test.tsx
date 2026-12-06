@@ -271,6 +271,14 @@ describe("EditMapPage", () => {
         expect(switcher.queryByRole("button", {name: "Annotations"})).not.toBeInTheDocument();
     });
 
+    it("explains that a robot without edit capabilities cannot edit its map", () => {
+        renderPage({capabilities: [Capability.MapSegmentation]});
+
+        expect(screen.getByRole("heading", {name: "Edit map", level: 1})).toBeInTheDocument();
+        expect(screen.getByText("This robot does not support map editing.")).toBeInTheDocument();
+        expect(screen.queryByRole("toolbar", {name: "Edit actions"})).not.toBeInTheDocument();
+    });
+
     it("shows all three modes when everything is supported", () => {
         renderPage();
 

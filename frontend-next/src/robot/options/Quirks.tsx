@@ -1,12 +1,14 @@
 import { useQuirksQuery } from "@api/hooks";
+import { Capability } from "@api/types";
 import { QuirksHelp } from "@classic/robot/capabilities/res/QuirksHelp";
 import React from "react";
 import { CapsuleButton, PageHeader } from "../../components";
+import { useCapabilitiesSupported } from "../../shell/CapabilitiesProvider";
 import { HelpButton } from "./HelpButton";
 import styles from "./options.module.css";
 import { QuirkRow } from "./QuirkRow";
 
-const Quirks = (): React.ReactElement => {
+const QuirksList = (): React.ReactElement => {
     const {data: quirks, isError, isPending, isFetching, refetch} = useQuirksQuery();
 
     const sorted = React.useMemo(() => {
@@ -55,6 +57,21 @@ const Quirks = (): React.ReactElement => {
             {content}
         </div>
     );
+};
+
+const Quirks = (): React.ReactElement => {
+    const [quirksSupported] = useCapabilitiesSupported(Capability.Quirks);
+
+    if (!quirksSupported) {
+        return (
+            <div className={styles.page}>
+                <PageHeader title="Quirks" back/>
+                <p>This robot has no quirks.</p>
+            </div>
+        );
+    }
+
+    return <QuirksList/>;
 };
 
 export default Quirks;

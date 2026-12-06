@@ -6,7 +6,7 @@ import type { PointCoordinates } from "@classic/map/utils/types";
 import { useSnackbar } from "notistack";
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Tile } from "../components";
+import { PageHeader, Tile } from "../components";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
 import { useNavigationGuard } from "../shell/NavigationGuard";
 import { AnnotationActions } from "./edit/AnnotationActions";
@@ -359,10 +359,17 @@ const EditMapPage = (): React.ReactElement => {
         modes.push("annotations");
     }
 
-    let content: React.ReactNode;
     if (modes.length === 0) {
-        content = <Tile title="Edit map" className={styles.statusTile}>This robot does not support editing its map.</Tile>;
-    } else if (mapError) {
+        return (
+            <div className={styles.statusPage}>
+                <PageHeader title="Edit map" back/>
+                <Tile className={styles.statusTile}>This robot does not support map editing.</Tile>
+            </div>
+        );
+    }
+
+    let content: React.ReactNode;
+    if (mapError) {
         content = (
             <Tile
                 title="Map"

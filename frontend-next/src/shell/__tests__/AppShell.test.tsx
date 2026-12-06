@@ -68,11 +68,38 @@ describe("AppShell", () => {
         expect(within(nav).getByRole("link", {name: "Timers"})).toBeInTheDocument();
     });
 
-    it("renders placeholders that link to the classic page", async () => {
-        renderApp("/timers");
+    it.each([
+        ["/timers", "Timers", "/valetudo/timers"],
+        ["/updater", "Updater", "/valetudo/updater"],
+        ["/log", "Log", "/valetudo/log"],
+        ["/system", "System information", "/valetudo/system_information"],
+        ["/options/valetudo", "Valetudo options", "/options/valetudo"],
+        ["/help", "General help", "/valetudo/help"],
+        ["/about", "About Valetudo", "/valetudo/about"],
+        ["/options/connectivity", "Connectivity options", "/options/connectivity"],
+        ["/options/connectivity/wifi", "Wi-Fi connectivity", "/options/connectivity/wifi"],
+        ["/options/connectivity/mqtt", "MQTT connectivity", "/options/connectivity/mqtt"],
+        ["/options/connectivity/ntp", "NTP connectivity", "/options/connectivity/ntp"],
+        ["/options/connectivity/networkadvertisement", "Network advertisement", "/options/connectivity/networkadvertisement"],
+        ["/options/connectivity/auth", "Auth settings", "/options/connectivity/auth"],
+        ["/options/map", "Map options", "/options/map_management"],
+        ["/options/map/coverage", "Robot coverage map", "/options/map_management/robot_coverage"],
+        ["/options/map/spectator", "Spectator map", "/options/map_management/spectator"],
+    ])("renders the %s placeholder inside the shell with a link to the classic page", async (path, title, classicPath) => {
+        renderApp(path);
 
-        expect(await screen.findByText("This page is coming soon")).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", "../#/valetudo/timers");
+        expect(await screen.findByRole("heading", {name: title, level: 1})).toBeInTheDocument();
+        expect(screen.getByText("Coming soon")).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", `../#${classicPath}`);
+        expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
+    });
+
+    it("renders the provisioning placeholder without the shell navigation", async () => {
+        renderApp("/provisioning");
+
+        expect(await screen.findByRole("heading", {name: "Provisioning", level: 1})).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", "../#/");
+        expect(screen.queryByRole("navigation", {name: "Main"})).not.toBeInTheDocument();
     });
 
     it.each([
@@ -90,15 +117,15 @@ describe("AppShell", () => {
 
         expect(await screen.findByRole("heading", {name: title, level: 1})).toBeInTheDocument();
         expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
-        expect(screen.queryByText("This page is coming soon")).not.toBeInTheDocument();
+        expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
     });
 
-    it("offers classic destinations, the theme setting and the way back on the More page", async () => {
+    it("offers in-app destinations, the theme setting and the way back on the More page", async () => {
         const user = userEvent.setup();
         renderApp("/more");
 
-        expect(await screen.findByRole("link", {name: "Timers"})).toHaveAttribute("href", "../#/valetudo/timers");
-        expect(screen.getByRole("link", {name: "Connectivity"})).toHaveAttribute("href", "../#/options/connectivity");
+        expect(await screen.findByRole("link", {name: "Timers"})).toHaveAttribute("href", "#/timers");
+        expect(screen.getByRole("link", {name: "Connectivity"})).toHaveAttribute("href", "#/options/connectivity");
         expect(screen.queryByRole("link", {name: "Consumables"})).not.toBeInTheDocument();
         expect(screen.getByRole("link", {name: "Back to classic UI"})).toHaveAttribute("href", "../");
 

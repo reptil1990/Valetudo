@@ -5,8 +5,9 @@ import { Icon, iconNames } from "../Icon";
 describe("Icon", () => {
     it("provides the full icon set", () => {
         expect([...iconNames].sort()).toEqual([
-            "back", "battery", "check", "close", "consumables", "dock", "drive", "expand", "fan", "home", "map",
-            "minus", "mode", "moon", "more", "pause", "play", "plus", "retry", "rooms", "stop", "sun", "timer", "water",
+            "back", "battery", "check", "close", "consumables", "dock", "drive", "error", "expand", "eye", "eyeOff", "fan",
+            "home", "info", "map", "minus", "mode", "moon", "more", "pause", "play", "plus", "retry", "rooms", "stop", "sun",
+            "timer", "warning", "water",
         ]);
     });
 

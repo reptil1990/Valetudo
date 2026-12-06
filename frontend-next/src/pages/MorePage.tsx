@@ -4,7 +4,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { SegmentedControl, SegmentedControlOption } from "../components";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
-import { ClassicLink } from "../shell/ClassicLink";
 import { ThemeSetting, useTheme } from "../shell/ThemeProvider";
 import styles from "./MorePage.module.css";
 import pageStyles from "./Page.module.css";
@@ -12,8 +11,8 @@ import pageStyles from "./Page.module.css";
 interface Destination {
     to: string;
     label: string;
-    /** "app": a page of this UI; "classic": a page of the classic UI (default); "url": a plain link */
-    kind?: "app" | "classic" | "url";
+    /** "app": a page of this UI (default); "url": a plain link */
+    kind?: "app" | "url";
     requires?: { capabilities: Capability[], type: "allof" | "anyof" };
 }
 
@@ -34,23 +33,22 @@ const groups: Group[] = [
     {
         title: "Robot",
         entries: [
-            {to: "/consumables", label: "Consumables", kind: "app", requires: {capabilities: [Capability.ConsumableMonitoring], type: "allof"}},
+            {to: "/consumables", label: "Consumables", requires: {capabilities: [Capability.ConsumableMonitoring], type: "allof"}},
             {
                 to: "/drive",
                 label: "Drive",
-                kind: "app",
                 requires: {capabilities: [Capability.ManualControl, Capability.HighResolutionManualControl], type: "anyof"},
             },
-            {to: "/statistics", label: "Statistics", kind: "app", requires: {capabilities: [Capability.TotalStatistics], type: "allof"}},
-            {to: "/camera", label: "Camera", kind: "app", requires: {capabilities: [Capability.Duststreaming], type: "allof"}},
+            {to: "/statistics", label: "Statistics", requires: {capabilities: [Capability.TotalStatistics], type: "allof"}},
+            {to: "/camera", label: "Camera", requires: {capabilities: [Capability.Duststreaming], type: "allof"}},
         ],
     },
     {
         title: "Map",
         entries: [
-            {to: "/map/edit", label: "Edit map", kind: "app", requires: {capabilities: mapEditCapabilities, type: "anyof"}},
+            {to: "/map/edit", label: "Edit map", requires: {capabilities: mapEditCapabilities, type: "anyof"}},
             {
-                to: "/options/map_management",
+                to: "/options/map",
                 label: "Map options",
                 requires: {
                     capabilities: [Capability.PersistentMapControl, Capability.MappingPass, Capability.MapReset, ...mapEditCapabilities],
@@ -62,11 +60,10 @@ const groups: Group[] = [
     {
         title: "Options",
         entries: [
-            {to: "/options/robot", label: "Robot", kind: "app"},
+            {to: "/options/robot", label: "Robot"},
             {
                 to: "/options/robot/system",
                 label: "System options",
-                kind: "app",
                 requires: {
                     capabilities: [
                         Capability.SpeakerVolumeControl,
@@ -77,7 +74,7 @@ const groups: Group[] = [
                     type: "anyof",
                 },
             },
-            {to: "/options/robot/quirks", label: "Quirks", kind: "app", requires: {capabilities: [Capability.Quirks], type: "allof"}},
+            {to: "/options/robot/quirks", label: "Quirks", requires: {capabilities: [Capability.Quirks], type: "allof"}},
             {to: "/options/connectivity", label: "Connectivity"},
             {to: "/options/valetudo", label: "Valetudo"},
         ],
@@ -85,12 +82,12 @@ const groups: Group[] = [
     {
         title: "Valetudo",
         entries: [
-            {to: "/valetudo/timers", label: "Timers"},
-            {to: "/valetudo/log", label: "Log"},
-            {to: "/valetudo/updater", label: "Updater"},
-            {to: "/valetudo/system_information", label: "System Information"},
-            {to: "/valetudo/help", label: "General Help"},
-            {to: "/valetudo/about", label: "About Valetudo"},
+            {to: "/timers", label: "Timers"},
+            {to: "/log", label: "Log"},
+            {to: "/updater", label: "Updater"},
+            {to: "/system", label: "System Information"},
+            {to: "/help", label: "General Help"},
+            {to: "/about", label: "About Valetudo"},
             {to: "../", label: "Back to classic UI", kind: "url"},
         ],
     },
@@ -123,14 +120,11 @@ const Section = ({title, children}: { title: string, children: React.ReactNode }
 };
 
 const EntryLink = ({entry}: { entry: Destination }): React.ReactElement => {
-    switch (entry.kind) {
-        case "app":
-            return <Link to={entry.to} className={styles.row}>{entry.label}</Link>;
-        case "url":
-            return <a href={entry.to} className={styles.row}>{entry.label}</a>;
-        default:
-            return <ClassicLink to={entry.to} className={styles.row}>{entry.label}</ClassicLink>;
+    if (entry.kind === "url") {
+        return <a href={entry.to} className={styles.row}>{entry.label}</a>;
     }
+
+    return <Link to={entry.to} className={styles.row}>{entry.label}</Link>;
 };
 
 const MorePage = (): React.ReactElement => {

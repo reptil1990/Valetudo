@@ -1,0 +1,112 @@
+.markdown {
+    min-width: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.markdown > * + * {
+    margin-top: var(--sp-3);
+}
+
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.markdown > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+    margin-top: var(--sp-5);
+}
+
+.markdown h1 {
+    font-size: 22px;
+}
+
+.markdown h2 {
+    font-size: 19px;
+}
+
+.markdown h3 {
+    font-size: 17px;
+}
+
+.markdown :is(h4, h5, h6) {
+    font-size: 15px;
+}
+
+.markdown :is(ul, ol) {
+    margin-bottom: 0;
+    padding-left: 1.5em;
+}
+
+.markdown li + li {
+    margin-top: var(--sp-1);
+}
+
+.markdown a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.markdown code {
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: var(--control-fill);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+}
+
+.markdown pre {
+    margin-bottom: 0;
+    padding: var(--sp-3);
+    border-radius: 12px;
+    background: var(--control-fill);
+    overflow-x: auto;
+}
+
+.markdown pre code {
+    padding: 0;
+    background: none;
+}
+
+.markdown blockquote {
+    margin: var(--sp-3) 0 0;
+    padding-left: var(--sp-3);
+    border-left: 3px solid var(--control-border);
+    color: var(--text-muted);
+}
+
+/* Wide tables scroll on their own instead of widening the page */
+.markdown table {
+    display: block;
+    max-width: 100%;
+    border-collapse: collapse;
+    overflow-x: auto;
+    overflow-wrap: normal;
+}
+
+.markdown :is(th, td) {
+    padding: 6px 10px;
+    border: 1px solid var(--control-border);
+    text-align: left;
+}
+
+.markdown img {
+    max-width: 100%;
+    height: auto;
+}
+
+.markdown hr {
+    border: 0;
+    border-top: 1px solid var(--control-border);
+}
+
+.loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.shortLine {
+    width: 60%;
+}

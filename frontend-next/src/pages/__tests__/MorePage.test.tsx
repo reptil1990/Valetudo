@@ -54,13 +54,36 @@ describe("MorePage", () => {
         expect(within(options).getByRole("link", {name: "Quirks"})).toHaveAttribute("href", "/options/robot/quirks");
     });
 
-    it("keeps pages that are not rebuilt yet in the classic UI", () => {
+    it("links to every Valetudo page in this UI, without capabilities", () => {
         renderMore([]);
 
-        expect(within(section("Options")).getByRole("link", {name: "Connectivity"})).toHaveAttribute("href", "../#/options/connectivity");
-        expect(within(section("Options")).getByRole("link", {name: "Valetudo"})).toHaveAttribute("href", "../#/options/valetudo");
-        expect(within(section("Valetudo")).getByRole("link", {name: "Timers"})).toHaveAttribute("href", "../#/valetudo/timers");
-        expect(within(section("Valetudo")).getByRole("link", {name: "Log"})).toHaveAttribute("href", "../#/valetudo/log");
+        const options = section("Options");
+        expect(within(options).getByRole("link", {name: "Connectivity"})).toHaveAttribute("href", "/options/connectivity");
+        expect(within(options).getByRole("link", {name: "Valetudo"})).toHaveAttribute("href", "/options/valetudo");
+
+        const valetudo = section("Valetudo");
+        expect(within(valetudo).getAllByRole("link").map(link => [link.textContent, link.getAttribute("href")])).toEqual([
+            ["Timers", "/timers"],
+            ["Log", "/log"],
+            ["Updater", "/updater"],
+            ["System Information", "/system"],
+            ["General Help", "/help"],
+            ["About Valetudo", "/about"],
+            ["Back to classic UI", "../"],
+        ]);
+    });
+
+    it("leaves the classic UI only through Back to classic UI", () => {
+        renderMore(Object.values(Capability), true);
+
+        const classicLinks = screen.getAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("../"));
+        expect(classicLinks.map(link => link.textContent)).toEqual(["Back to classic UI", "Swagger UI"]);
+    });
+
+    it("does not offer the analytics page", () => {
+        renderMore(Object.values(Capability), true);
+
+        expect(screen.queryByRole("link", {name: /analytics/i})).not.toBeInTheDocument();
     });
 
     it("hides entries and groups whose capabilities are unsupported", () => {
@@ -111,6 +134,20 @@ describe("MorePage", () => {
         renderMore([Capability.PersistentMapControl]);
 
         expect(screen.queryByRole("link", {name: "Edit map"})).not.toBeInTheDocument();
-        expect(within(section("Map")).getByRole("link", {name: "Map options"})).toHaveAttribute("href", "../#/options/map_management");
+        expect(within(section("Map")).getByRole("link", {name: "Map options"})).toHaveAttribute("href", "/options/map");
+    });
+
+    it.each([
+        Capability.PersistentMapControl,
+        Capability.MappingPass,
+        Capability.MapReset,
+        Capability.MapSegmentEdit,
+        Capability.MapSegmentRename,
+        Capability.CombinedVirtualRestrictions,
+        Capability.MapAnnotations,
+    ])("offers the map options when %s is supported", capability => {
+        renderMore([capability]);
+
+        expect(within(section("Map")).getByRole("link", {name: "Map options"})).toHaveAttribute("href", "/options/map");
     });
 });

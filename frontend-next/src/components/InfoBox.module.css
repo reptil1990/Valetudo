@@ -1,0 +1,43 @@
+.box {
+    composes: surface from "../design/glass.module.css";
+    --tone: var(--focus-ring);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    min-width: 0;
+    padding: var(--sp-3) var(--sp-4);
+    border-color: color-mix(in srgb, var(--tone) 55%, var(--glass-border));
+    border-radius: 16px;
+    background: linear-gradient(color-mix(in srgb, var(--tone) 14%, transparent), color-mix(in srgb, var(--tone) 14%, transparent)), var(--glass-fill);
+    overflow-wrap: anywhere;
+}
+
+/* The focus ring colour is the accent tuned to stay visible on dark glass */
+.info {
+    --tone: var(--focus-ring);
+}
+
+.warning {
+    --tone: var(--warn);
+}
+
+.error {
+    --tone: var(--danger);
+}
+
+.icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--tone);
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    min-width: 0;
+}
+
+.title {
+    font-weight: 700;
+}
