@@ -1,7 +1,13 @@
-import { useCleanSegmentsMutation, useMapSegmentationPropertiesQuery, useSegmentsQuery } from "@api/hooks";
+import {
+    useCleanSegmentsMutation,
+    useMapCustomizationsMutation,
+    useMapCustomizationsQuery,
+    useMapSegmentationPropertiesQuery,
+    useSegmentsQuery,
+} from "@api/hooks";
 import type { MapSegmentationActionRequestParameters, Segment } from "@api/types";
 import React from "react";
-import { Tile } from "../../components";
+import { ColorSheet, Tile } from "../../components";
 import { useRobotCanStart } from "../../map/live/ActionBar";
 import { useApiRequest } from "../../map/live/ApiRequest";
 import { segmentCleanRequest } from "../../map/live/integrationRequests";
@@ -24,11 +30,46 @@ const toRooms = (segments: Segment[]): Room[] => {
     });
 };
 
+const useRoomColors = (): {
+    colors: Record<string, string> | undefined;
+    setColor: (id: string, color: string | undefined) => void;
+} => {
+    const {data: customizations} = useMapCustomizationsQuery();
+    const {mutate: sendCustomizations} = useMapCustomizationsMutation();
+    // Shown while saving; dropped when the robot answers, so a failed save falls back to the robot's colours
+    const [pending, setPending] = React.useState<Record<string, string> | undefined>(undefined);
+    const colors = pending ?? customizations?.segmentColors;
+
+    const setColor = (id: string, color: string | undefined): void => {
+        if (colors === undefined) {
+            return;
+        }
+
+        const next = {...colors};
+        if (color === undefined) {
+            delete next[id];
+        } else {
+            next[id] = color;
+        }
+
+        setPending(next);
+        sendCustomizations({segmentColors: next}, {
+            onSettled: () => {
+                setPending(undefined);
+            },
+        });
+    };
+
+    return {colors: colors, setColor: setColor};
+};
+
 const RoomSelection = (): React.ReactElement => {
     const {data: segments, isError: segmentsError, refetch: refetchSegments} = useSegmentsQuery();
     const {data: properties, isError: propertiesError, refetch: refetchProperties} = useMapSegmentationPropertiesQuery();
     const [selected, setSelected] = React.useState<string[]>([]);
     const [iterations, setIterations] = React.useState(1);
+    const {colors, setColor} = useRoomColors();
+    const [colorRoom, setColorRoom] = React.useState<Room | undefined>(undefined);
     const canStart = useRobotCanStart();
     const clearSelection = React.useCallback(() => {
         setSelected([]);
@@ -86,6 +127,7 @@ const RoomSelection = (): React.ReactElement => {
                     return (
                         <RoomOption
                             key={room.id}
+                            id={room.id}
                             name={room.name}
                             checked={index !== -1}
                             order={showOrder && index !== -1 ? index + 1 : undefined}
@@ -96,10 +138,28 @@ const RoomSelection = (): React.ReactElement => {
                                         [...current, room.id];
                                 });
                             }}
+                            color={colors?.[room.id]}
+                            colorDisabled={colors === undefined}
+                            onColorClick={() => {
+                                setColorRoom(room);
+                            }}
                         />
                     );
                 })}
             </ul>
+            <ColorSheet
+                open={colorRoom !== undefined}
+                onClose={() => {
+                    setColorRoom(undefined);
+                }}
+                title={colorRoom !== undefined ? `Colour of ${colorRoom.name}` : ""}
+                value={colorRoom !== undefined ? colors?.[colorRoom.id] : undefined}
+                onChange={color => {
+                    if (colorRoom !== undefined) {
+                        setColor(colorRoom.id, color);
+                    }
+                }}
+            />
             <StartBar
                 properties={properties}
                 propertiesError={propertiesError}

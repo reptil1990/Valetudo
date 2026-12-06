@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
+import { SnackbarProvider } from "notistack";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -12,8 +13,9 @@ import {
     useRobotStatusQuery,
     useSegmentsQuery,
 } from "@api/hooks";
-import { sendCleanSegmentsCommand, valetudoAPI } from "@api/client";
+import { fetchMapCustomizations, sendCleanSegmentsCommand, sendMapCustomizations, valetudoAPI } from "@api/client";
 import { Capability, Segment } from "@api/types";
+import { Toast } from "../../../components";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
 import RoomsPage from "../../RoomsPage";
 
@@ -29,6 +31,16 @@ vi.mock("@api/hooks", async importOriginal => {
     };
 });
 
+vi.mock("@api/client", async importOriginal => {
+    return {
+        ...await importOriginal<typeof import("@api/client")>(),
+        fetchMapCustomizations: vi.fn(),
+        sendMapCustomizations: vi.fn(),
+    };
+});
+
+const toastComponents = {default: Toast, success: Toast, error: Toast, warning: Toast, info: Toast};
+
 const ROOMS: Segment[] = [
     {id: "1", name: "Kitchen"},
     {id: "2", name: "Bathroom"},
@@ -42,6 +54,7 @@ interface Fixture {
     iterationMax?: number;
     customOrderSupport?: boolean;
     segmentsError?: boolean;
+    segmentColors?: Record<string, string> | "pending";
 }
 
 const mutate = vi.fn();
@@ -89,17 +102,27 @@ const renderPage = async (fixture: Fixture = {}): Promise<void> => {
         optionalExposableCapabilities: [],
     }));
 
-    const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
+    let segmentColors = fixture.segmentColors === "pending" ? {} : fixture.segmentColors ?? {};
+    vi.mocked(fetchMapCustomizations).mockImplementation(fixture.segmentColors === "pending" ? () => new Promise(() => undefined) : async () => {
+        return {segmentColors: segmentColors};
+    });
+    vi.mocked(sendMapCustomizations).mockImplementation(async customizations => {
+        segmentColors = customizations.segmentColors;
+    });
+
+    const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}, mutations: {retry: false}}});
     queryClient.setQueryData(["capabilities"], fixture.capabilities ?? [Capability.MapSegmentation]);
 
     await act(async () => {
         render(
             <QueryClientProvider client={queryClient}>
-                <CapabilitiesProvider>
-                    <MemoryRouter initialEntries={["/rooms"]}>
-                        <RoomsPage/>
-                    </MemoryRouter>
-                </CapabilitiesProvider>
+                <SnackbarProvider maxSnack={3} Components={toastComponents}>
+                    <CapabilitiesProvider>
+                        <MemoryRouter initialEntries={["/rooms"]}>
+                            <RoomsPage/>
+                        </MemoryRouter>
+                    </CapabilitiesProvider>
+                </SnackbarProvider>
             </QueryClientProvider>
         );
     });
@@ -109,8 +132,22 @@ const startButton = (): HTMLElement => {
     return screen.getByRole("button", {name: /^(Clean \d+ rooms?|Select rooms)$/});
 };
 
+const swatch = async (room: string): Promise<HTMLElement> => {
+    const button = screen.getByRole("button", {name: `Colour of ${room}`});
+    await waitFor(() => expect(button).toBeEnabled());
+
+    return button;
+};
+
+const openColorSheet = async (room: string): Promise<HTMLElement> => {
+    await userEvent.click(await swatch(room));
+
+    return screen.getByRole("dialog", {name: `Colour of ${room}`});
+};
+
 describe("RoomsPage", () => {
     beforeEach(() => {
+        vi.mocked(sendMapCustomizations).mockReset();
         mutate.mockReset();
         mutationOptions = undefined;
         refetchSegments = vi.fn();
@@ -312,5 +349,94 @@ describe("RoomsPage", () => {
 
         expect(screen.getByRole("dialog", {name: "Connect with other applications"})).toBeInTheDocument();
         expect(mutate).not.toHaveBeenCalled();
+    });
+    describe("room colours", () => {
+        it("shows each room's chosen colour and the automatic look for the others", async () => {
+            await renderPage({segmentColors: {"1": "#ff7eb6", "3": "#123456"}});
+
+            expect(await swatch("Kitchen")).toHaveAccessibleDescription("Pink");
+            expect(screen.getByTestId("swatch-1")).toHaveStyle({backgroundColor: "#ff7eb6"});
+            expect(await swatch("Room 3")).toHaveAccessibleDescription("Custom colour #123456");
+            expect(await swatch("Bathroom")).toHaveAccessibleDescription("Automatic");
+            expect(screen.getByTestId("swatch-2")).toHaveAttribute("data-automatic", "true");
+        });
+
+        it("does not toggle the room's selection when its swatch is tapped", async () => {
+            await renderPage();
+
+            const dialog = await openColorSheet("Kitchen");
+            await userEvent.click(within(dialog).getByRole("button", {name: "Close"}));
+
+            expect(screen.getByRole("checkbox", {name: "Kitchen"})).not.toBeChecked();
+            expect(startButton()).toHaveTextContent("Select rooms");
+        });
+
+        it("sends the whole colour map with the chosen preset and closes the sheet", async () => {
+            await renderPage({segmentColors: {"2": "#a78bfa"}});
+
+            const dialog = await openColorSheet("Kitchen");
+            await userEvent.click(within(dialog).getByRole("button", {name: "Pink"}));
+
+            expect(sendMapCustomizations).toHaveBeenCalledTimes(1);
+            expect(sendMapCustomizations).toHaveBeenCalledWith({segmentColors: {"2": "#a78bfa", "1": "#ff7eb6"}});
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+            await waitFor(() => expect(screen.getByRole("button", {name: "Colour of Kitchen"})).toHaveAccessibleDescription("Pink"));
+        });
+
+        it("offers ten presets and marks the current one", async () => {
+            await renderPage({segmentColors: {"1": "#4f8cff"}});
+
+            const dialog = await openColorSheet("Kitchen");
+            const presets = within(within(dialog).getByRole("group", {name: "Presets"})).getAllByRole("button");
+
+            expect(presets).toHaveLength(10);
+            expect(within(dialog).getByRole("button", {name: "Blue"})).toHaveAttribute("aria-pressed", "true");
+            expect(within(dialog).getByRole("button", {name: "Automatic"})).toHaveAttribute("aria-pressed", "false");
+        });
+
+        it("removes the room's colour with \"Automatic\"", async () => {
+            await renderPage({segmentColors: {"1": "#ff7eb6", "2": "#a78bfa"}});
+
+            const dialog = await openColorSheet("Kitchen");
+            await userEvent.click(within(dialog).getByRole("button", {name: "Automatic"}));
+
+            expect(sendMapCustomizations).toHaveBeenCalledWith({segmentColors: {"2": "#a78bfa"}});
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+            await waitFor(() => expect(screen.getByRole("button", {name: "Colour of Kitchen"})).toHaveAccessibleDescription("Automatic"));
+        });
+
+        it("sends the free colour only when it is applied", async () => {
+            await renderPage();
+
+            const dialog = await openColorSheet("Bathroom");
+            const picker = within(dialog).getByLabelText("Custom colour");
+            fireEvent.input(picker, {target: {value: "#102030"}});
+            fireEvent.change(picker, {target: {value: "#123456"}});
+
+            expect(sendMapCustomizations).not.toHaveBeenCalled();
+
+            await userEvent.click(within(dialog).getByRole("button", {name: "Apply"}));
+
+            expect(sendMapCustomizations).toHaveBeenCalledWith({segmentColors: {"2": "#123456"}});
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        });
+
+        it("goes back to the robot's colour and shows a toast when saving fails", async () => {
+            await renderPage({segmentColors: {"1": "#ff7eb6"}});
+            vi.mocked(sendMapCustomizations).mockRejectedValueOnce(new Error("robot unreachable"));
+
+            const dialog = await openColorSheet("Kitchen");
+            await userEvent.click(within(dialog).getByRole("button", {name: "Teal"}));
+
+            expect(await screen.findByRole("alert")).toHaveTextContent(/Map customizations.*robot unreachable/s);
+            await waitFor(() => expect(screen.getByRole("button", {name: "Colour of Kitchen"})).toHaveAccessibleDescription("Pink"));
+            expect(screen.getByTestId("swatch-1")).toHaveStyle({backgroundColor: "#ff7eb6"});
+        });
+
+        it("does not offer to change colours before the robot's colours are known", async () => {
+            await renderPage({segmentColors: "pending"});
+
+            expect(screen.getByRole("button", {name: "Colour of Kitchen"})).toBeDisabled();
+        });
     });
 });

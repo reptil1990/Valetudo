@@ -2,6 +2,8 @@ export { CapsuleButton } from "./CapsuleButton";
 export type { CapsuleButtonProps } from "./CapsuleButton";
 export { Chip } from "./Chip";
 export type { ChipProps } from "./Chip";
+export { ColorSheet, describeColor, PRESET_COLORS } from "./ColorSheet";
+export type { ColorSheetProps, PresetColor } from "./ColorSheet";
 export { ConfirmSheet } from "./ConfirmSheet";
 export type { ConfirmSheetProps } from "./ConfirmSheet";
 export { Icon, iconNames } from "./Icon";
