@@ -16,8 +16,8 @@
 }
 
 .desktop {
-    margin-left: calc(var(--sp-3) + var(--rail-width));
-    padding: var(--sp-5);
+    margin-left: calc(var(--shell-inset) + var(--rail-width));
+    padding: var(--shell-inset);
 }
 
 .statusTile {

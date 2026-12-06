@@ -185,13 +185,13 @@
 .mapPanel {
     composes: surface from "../design/glass.module.css";
     position: sticky;
-    top: var(--sp-5);
+    top: var(--shell-inset);
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
     min-width: 0;
-    height: calc(100vh - 2 * var(--sp-5));
-    height: calc(100dvh - 2 * var(--sp-5));
+    height: calc(100vh - 2 * var(--shell-inset));
+    height: calc(100dvh - 2 * var(--shell-inset));
     min-height: 360px;
     padding: var(--sp-4);
     border-radius: var(--radius-tile);

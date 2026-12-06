@@ -4,6 +4,9 @@
     --blur: 16px;
     --rail-width: 88px;
 
+    /* Desktop: the rail's distance from the window edges and the content's outer padding, so their edges line up */
+    --shell-inset: var(--sp-5);
+
     /*
      * Phone heights of the map pages' floating top bars. The bars are sized with them and the shell places its
      * events button below them, so the two cannot drift apart.

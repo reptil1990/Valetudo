@@ -14,7 +14,7 @@
 
 @media (min-width: 750px) {
     .floatingBar {
-        bottom: var(--sp-5);
+        bottom: var(--shell-inset);
         align-self: flex-start;
         width: min(100%, 600px);
     }

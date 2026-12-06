@@ -78,7 +78,7 @@
 
 @media (min-width: 750px) {
     .page {
-        min-height: calc(100dvh - 2 * var(--sp-5));
+        min-height: calc(100dvh - 2 * var(--shell-inset));
     }
 
     .layout {
