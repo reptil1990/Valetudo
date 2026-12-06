@@ -50,8 +50,23 @@ A second, completely new web interface in a glass-tile look. It is built from sc
 - Fixed addresses that always work: `/classic/` and `/next/`. `/` opens the selected default.
 - REST: `GET` / `PUT /api/v2/valetudo/config/interfaces/http/ui`.
 
+### Added – mirror and window lines
+
+- New editor mode *Mirrors & windows* in the Glass interface: lines on mirrors, windows and glass doors. Everything that can only be reached from the charger by crossing a line is removed from the map. An animated preview shows what will go and how many m² that is before you save.
+- The filter runs in the backend, so both interfaces and the MQTT map get the cleaned map. Without lines nothing changes. The robot's own map is untouched.
+- Stored on the robot (`valetudo.customizations.glassLines`, at most 20 lines). REST: `GET` / `PUT /api/v2/valetudo/config/customizations/map/glass_lines`, unfiltered map at `GET /api/v2/robot/state/map/unfiltered`.
+- Limitation: the lines are stored once, not per floor or map.
+
+### Added – new map look and per-room colours (Glass interface)
+
+- Room labels are glass pills with name and area instead of triangles; selected rooms show their order number in the pill.
+- New markers: round robot with view direction, charger with bolt, virtual walls with handle dots. Walls are drawn as dark gaps, the path in white.
+- Every room can get a fixed colour on the Rooms page (ten presets, free colour, or automatic). Stored on the robot (`valetudo.customizations.segmentColors`). REST: `GET` / `PUT /api/v2/valetudo/config/customizations/map`. Colours hang on the robot's room id, so splitting, joining or re-creating the map resets them to automatic.
+
 ### Changed
 
+- Glass interface on desktop: save and start bars sit at the left content edge instead of the far right, the navigation rail lines up with the page content, tile pages pack without holes.
+- The two interfaces no longer share the browser's stored theme setting; the classic interface no longer fails to load on an unknown stored value. The Glass interface starts on "Auto" once after this update.
 - The classic interface's menu entry for the new interface is now called "New UI".
 - `util/generate_https_cert.ps1`: certificates without a hostname now carry the reserved name `valetudo.invalid`, because Windows rejects DNS name constraints on certificates without any DNS name.
 

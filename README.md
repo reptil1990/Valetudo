@@ -13,7 +13,8 @@ A completely new web UI in a glass-tile look, built from scratch without a UI li
 
 - **Dashboard home:** tiles for the robot's state with Start / Pause / Stop / Dock, fan speed, water usage, mode, dock, next timer and the map. Tiles the robot does not support are simply not shown.
 - **Map:** live map with room, zone and go-to actions, map editing (rename / join / split rooms, virtual walls, no-go and no-mop zones, annotations), coverage and spectator map.
-- **Rooms page:** tick the rooms to clean and start, without touching the map.
+- **Map look:** room labels as pills with name and area, a round robot marker with view direction, new charger marker, virtual walls with handles.
+- **Rooms page:** tick the rooms to clean and start, without touching the map. Each room can be given a fixed map colour, stored on the robot.
 - **Everything else:** manual control (joystick, D-pad, keyboard, gyro), camera, consumables, statistics, robot / system options, quirks, timers, connectivity (Wi-Fi, MQTT, NTP, network advertisement, auth), updater, log, system information, events, provisioning.
 - **Integration help:** long-press a start button (or use the "API" button) to see the REST request and the MQTT topic and payload behind it.
 - **Phone and desktop:** floating tab bar on phones, navigation rail and full-width layouts on desktop. Light and dark theme, following the device or set manually.
@@ -30,6 +31,15 @@ Both interfaces are shipped in the same binary and talk to the same robot.
 
 The default is set under *Options → Valetudo → Default user interface* in either interface and is stored on the robot, so it applies to every device. The classic interface remains the default until you change it.
 
+### Mirrors and windows
+
+Lidar looks through glass and into mirrors, which leaves ghost areas on the map. In the Glass interface's map editor (*Mirrors & windows*) you can put a line on a mirror, window or glass door. Everything that can then only be reached from the charger by crossing such a line is removed from the map, with an animated preview before saving.
+
+- The lines are stored on the robot and the map is filtered in the backend, so the classic interface and the map published via MQTT are cleaned as well.
+- This is a display filter. The robot's own map is not changed; the robot still believes the area exists.
+- A line has to close the opening completely, otherwise nothing is removed (the editor says so).
+- Lines are stored once, not per floor: with several maps, the lines of one map can cut another.
+
 ### Other changes
 
 - **Updater:** The built-in updater fetches releases from this fork instead of upstream. Fork versions carry an `-rN` suffix (e.g. `2026.10.0-r2`).
@@ -43,7 +53,8 @@ See [CHANGELOG.md](./CHANGELOG.md) for the history of this fork.
 ### Known limitations of the Glass interface
 
 - Tested on a Roborock S5 and against Valetudo's mock robot. Camera stream, obstacle images, dock and mop settings have not been verified on a real robot yet.
-- The map keeps the classic pixel rendering and structure icons; only colours and controls are new.
+- The map keeps the classic pixel rendering. Room labels have a fixed on-screen size and overlap when zoomed far out.
+- Mirror / window lines and per-room colours have been tried against the mock robot only so far.
 - New features added upstream to the classic interface do not appear in the Glass interface automatically.
 
 Everything below is the original upstream README.
