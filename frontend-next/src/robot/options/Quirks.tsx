@@ -1,0 +1,60 @@
+import { useQuirksQuery } from "@api/hooks";
+import { QuirksHelp } from "@classic/robot/capabilities/res/QuirksHelp";
+import React from "react";
+import { CapsuleButton, PageHeader } from "../../components";
+import { HelpButton } from "./HelpButton";
+import styles from "./options.module.css";
+import { QuirkRow } from "./QuirkRow";
+
+const Quirks = (): React.ReactElement => {
+    const {data: quirks, isError, isPending, isFetching, refetch} = useQuirksQuery();
+
+    const sorted = React.useMemo(() => {
+        return [...(quirks ?? [])].sort((a, b) => a.title.localeCompare(b.title));
+    }, [quirks]);
+
+    let content: React.ReactNode = null;
+    if (isError) {
+        content = <p className={styles.error}>Error loading quirks.</p>;
+    } else if (!isPending && sorted.length === 0) {
+        content = <p>No quirks. You might want to reload</p>;
+    } else if (sorted.length > 0) {
+        content = (
+            <div className={styles.grid}>
+                {sorted.map(quirk => (
+                    <div key={quirk.id} className={styles.group}>
+                        <QuirkRow quirk={quirk}/>
+                    </div>
+                ))}
+            </div>
+        );
+    }
+
+    return (
+        <div className={styles.page} aria-busy={isFetching || undefined}>
+            <PageHeader
+                title="Quirks"
+                back
+                actions={
+                    <>
+                        <CapsuleButton
+                            icon="retry"
+                            loading={isFetching}
+                            onClick={() => {
+                                refetch().catch(() => {
+                                    /* intentional */
+                                });
+                            }}
+                        >
+                            Refresh
+                        </CapsuleButton>
+                        <HelpButton text={QuirksHelp}/>
+                    </>
+                }
+            />
+            {content}
+        </div>
+    );
+};
+
+export default Quirks;

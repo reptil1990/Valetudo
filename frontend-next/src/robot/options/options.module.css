@@ -1,0 +1,167 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+}
+
+/* Several columns on desktop, one on phones; tiles keep their own height */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    align-items: start;
+    gap: var(--sp-3);
+}
+
+.group {
+    composes: surface from "../../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+    padding: var(--sp-3) var(--sp-4) var(--sp-3);
+    border-radius: var(--radius-tile);
+    overflow-wrap: anywhere;
+}
+
+.groupHeader {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+}
+
+.groupTitle {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.groupBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+
+/* The classic page's half-height spacers between related settings of one group */
+.section + .section {
+    padding-top: var(--sp-2);
+    border-top: 1px solid rgba(128, 134, 148, 0.45);
+}
+
+.text {
+    max-width: 60ch;
+}
+
+.muted {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.error {
+    font-weight: 600;
+    color: var(--danger);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.timeFields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+    gap: var(--sp-3);
+}
+
+.progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+}
+
+.progressBar {
+    width: 100%;
+    height: 6px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--control-fill);
+    accent-color: var(--accent);
+    overflow: hidden;
+}
+
+.progressBar::-webkit-progress-bar {
+    background: var(--control-fill);
+}
+
+.progressBar::-webkit-progress-value {
+    background: var(--accent);
+}
+
+.progressBar::-moz-progress-bar {
+    background: var(--accent);
+}
+
+.linkRow {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 48px;
+    margin: 0 calc(-1 * var(--sp-2));
+    padding: var(--sp-2);
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.linkRow:hover {
+    background: var(--control-fill);
+}
+
+.linkRow + .linkRow {
+    border-top: 1px solid rgba(128, 134, 148, 0.25);
+}
+
+.linkText {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.linkLabel {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.chevron {
+    flex-shrink: 0;
+    transform: rotate(180deg);
+    color: var(--text-muted);
+}
+
+.help {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    max-width: 60ch;
+    overflow-wrap: anywhere;
+}
+
+.helpHeading {
+    margin-top: var(--sp-2);
+    font-size: 17px;
+    font-weight: 700;
+}

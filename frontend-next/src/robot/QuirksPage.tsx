@@ -1,8 +1,15 @@
 import React from "react";
-import { ComingSoon } from "./ComingSoon";
+import { PageHeader } from "../components";
 
+const Quirks = React.lazy(() => import("./options/Quirks"));
+
+// Loaded on demand so the robot option pages stay out of the main chunk
 const QuirksPage = (): React.ReactElement => {
-    return <ComingSoon title="Quirks" classicPath="/options/robot/quirks"/>;
+    return (
+        <React.Suspense fallback={<PageHeader title="Quirks" back/>}>
+            <Quirks/>
+        </React.Suspense>
+    );
 };
 
 export default QuirksPage;
