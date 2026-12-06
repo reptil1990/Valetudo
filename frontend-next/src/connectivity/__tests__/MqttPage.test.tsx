@@ -104,6 +104,7 @@ describe("MqttPage", () => {
         expect(save()).toBeDisabled();
 
         await user.type(screen.getByLabelText("Certificate"), "CERT");
+        await user.click(screen.getByRole("button", {name: "Edit key"}));
         await user.type(screen.getByLabelText("Key"), "KEY");
         expect(save()).toBeEnabled();
 
@@ -200,6 +201,61 @@ describe("MqttPage", () => {
 
         await user.click(screen.getByRole("link", {name: "Elsewhere"}));
         expect(await screen.findByText("Somewhere else")).toBeInTheDocument();
+    });
+
+    describe("client key", () => {
+        const KEY = ["-----BEGIN PRIVATE KEY-----", "MIIEvQIBADANBgkqhkiG9w0BAQEFAASC", "-----END PRIVATE KEY-----"].join("\n");
+
+        const renderWithKey = async (key: string): Promise<void> => {
+            const stored = storedMqtt();
+            stored.connection.authentication.clientCertificate = {enabled: true, certificate: "CERT", key: key};
+            responses.fetchMQTTConfiguration = stored;
+            await renderPage();
+        };
+
+        it("keeps the key out of the page until it is shown", async () => {
+            const user = userEvent.setup();
+            await renderWithKey(KEY);
+
+            expect(screen.getByLabelText("Key")).toHaveTextContent("•••••• (86 characters)");
+            expect(document.body.innerHTML).not.toContain("MIIEvQIBADANBgkqhkiG9w0BAQEFAASC");
+            expect(screen.queryByRole("textbox", {name: "Key"})).not.toBeInTheDocument();
+
+            await user.click(screen.getByRole("button", {name: "Show key"}));
+
+            expect(screen.getByRole("textbox", {name: "Key"})).toHaveValue(KEY);
+            expect(screen.getByRole("textbox", {name: "Key"})).toHaveAttribute("readonly");
+
+            await user.click(screen.getByRole("button", {name: "Hide key"}));
+
+            expect(document.body.innerHTML).not.toContain("MIIEvQIBADANBgkqhkiG9w0BAQEFAASC");
+        });
+
+        it("only puts the key into an editable field on request", async () => {
+            const user = userEvent.setup();
+            await renderWithKey(KEY);
+
+            await user.click(screen.getByRole("button", {name: "Edit key"}));
+            const field = screen.getByRole("textbox", {name: "Key"});
+            expect(field).toHaveFocus();
+            expect(field).not.toHaveAttribute("readonly");
+
+            await user.clear(field);
+            await user.type(field, "NEW-KEY");
+            await user.click(screen.getByRole("button", {name: "Hide key"}));
+
+            expect(screen.getByLabelText("Key")).toHaveTextContent("•••••• (7 characters)");
+            expect(document.body.innerHTML).not.toContain("NEW-KEY");
+
+            await user.click(save());
+            await waitFor(() => expect(sent().connection.authentication.clientCertificate.key).toBe("NEW-KEY"));
+        });
+
+        it("says that a stored key is kept on the robot", async () => {
+            await renderWithKey("<redacted>");
+
+            expect(screen.getByLabelText("Key")).toHaveTextContent("•••••• (stored on the robot)");
+        });
     });
 
     it("hides the optional capabilities when the robot has none", async () => {

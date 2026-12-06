@@ -32,11 +32,6 @@
     color: var(--text-muted);
 }
 
-.areaControl {
-    position: relative;
-    min-width: 0;
-}
-
 /* Three to ten lines, like the old page's multi-line inputs */
 .area {
     display: block;
@@ -51,36 +46,24 @@
     field-sizing: content;
 }
 
-.areaControl .area:has(+ .toggle) {
-    padding-right: 52px;
+.secret {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
 }
 
-.masked {
-    -webkit-text-security: disc;
-}
-
-.toggle {
-    position: absolute;
-    top: 0;
-    right: 0;
-    display: inline-flex;
+.secretSummary {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: none;
-    border-radius: var(--radius-pill);
-    background: transparent;
     color: var(--text-muted);
-    cursor: pointer;
+    overflow-wrap: anywhere;
 }
 
-.toggle:hover:not(:disabled) {
-    color: var(--text);
-}
-
-.toggle:disabled {
-    cursor: default;
+.secretActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
 }
 
 /*
