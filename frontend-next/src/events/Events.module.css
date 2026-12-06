@@ -1,0 +1,140 @@
+.button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.floating {
+    composes: surface from "../design/glass.module.css";
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: transform 120ms ease;
+}
+
+.floating:active {
+    transform: scale(0.95);
+}
+
+/* Matches the rail's links */
+.rail {
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+    width: 80px;
+    min-height: 56px;
+    padding: var(--sp-2) var(--sp-1);
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--text-muted);
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.rail:hover {
+    color: var(--text);
+}
+
+.iconWrap {
+    position: relative;
+    display: flex;
+}
+
+/* Same red in both themes: white text on it stays above 6:1 */
+.badge {
+    position: absolute;
+    top: -7px;
+    left: 13px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background: #c4001a;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--sp-2);
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-3);
+    padding: var(--sp-3) 0;
+    overflow-wrap: anywhere;
+}
+
+.item + .item {
+    border-top: 1px solid rgba(128, 134, 148, 0.25);
+}
+
+.text {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.time {
+    width: fit-content;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: help;
+}
+
+.message {
+    font-size: 15px;
+}
+
+.processed .message {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.error {
+    color: var(--danger);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-left: auto;
+}
+
+.empty {
+    padding: var(--sp-3) 0;
+    color: var(--text-muted);
+}

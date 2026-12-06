@@ -18,7 +18,11 @@ const RailLink = ({item}: { item: NavItem }): React.ReactElement => {
     );
 };
 
-export const NavRail = (): React.ReactElement => {
+export interface NavRailProps {
+    beforeMore?: React.ReactNode;
+}
+
+export const NavRail = ({beforeMore}: NavRailProps): React.ReactElement => {
     const items = useNavItems("rail");
     const main = items.slice(0, -1);
     const more = items[items.length - 1];
@@ -27,6 +31,7 @@ export const NavRail = (): React.ReactElement => {
         <nav aria-label="Main" className={styles.rail}>
             {main.map(item => <RailLink key={item.to} item={item}/>)}
             <span className={styles.spacer}/>
+            {beforeMore}
             <RailLink item={more}/>
         </nav>
     );
