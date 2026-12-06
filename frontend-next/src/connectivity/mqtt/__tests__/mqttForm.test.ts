@@ -3,6 +3,7 @@ import {
     hostInput,
     identifierInput,
     isMqttModified,
+    mqttHints,
     mqttPayload,
     mqttStateLabel,
     portInput,
@@ -18,6 +19,10 @@ describe("MQTT input processing", () => {
     it("reduces a pasted URL to its host", () => {
         expect(hostInput("mqtts://broker.lan:8883/path")).toBe("broker.lan:8883");
         expect(hostInput(" broker.lan ")).toBe("broker.lan");
+    });
+
+    it.each(["broker.lan", "192.168.1.10", "fd00::1", "[fd00::1]", "broker-1.home.arpa"])("keeps the host %s", host => {
+        expect(hostInput(host)).toBe(host);
     });
 
     it("parses the port as an integer and keeps an empty field as NaN", () => {
@@ -45,40 +50,59 @@ describe("validateMqtt", () => {
         expect(validateMqtt(storedMqtt())).toEqual({});
     });
 
-    it("requires a host while MQTT is enabled", () => {
-        const config = storedMqtt();
-        config.connection.host = "";
-        expect(validateMqtt(config).host).toBe("This field is required");
-
-        config.enabled = false;
-        expect(validateMqtt(config).host).toBeUndefined();
-    });
-
-    it.each([NaN, 0, 65536, 1.5])("rejects the port %s", port => {
+    it.each([NaN, 0, 65536, 1.5])("rejects the port %s, which the robot refuses", port => {
         const config = storedMqtt();
         config.connection.port = port;
         expect(validateMqtt(config).port).toBe("Enter a port between 1 and 65535");
     });
 
-    it("requires a username while credentials are enabled", () => {
+    it.each([1, 1883, 65535])("accepts the port %s", port => {
         const config = storedMqtt();
-        config.connection.authentication.credentials.username = "";
-        expect(validateMqtt(config).username).toBe("This field is required");
-
-        config.connection.authentication.credentials.enabled = false;
-        expect(validateMqtt(config).username).toBeUndefined();
-    });
-
-    it("does not require a password", () => {
-        const config = storedMqtt();
-        config.connection.authentication.credentials.password = "";
+        config.connection.port = port;
         expect(validateMqtt(config)).toEqual({});
     });
 
-    it("requires certificate and key while the client certificate is enabled", () => {
+    it("accepts what the robot and the old page accept: empty fields, long and unusual values", () => {
+        const config = storedMqtt();
+        config.connection.host = "";
+        config.connection.authentication.credentials = {enabled: true, username: "", password: "p@ss wörd \"';#/\\".repeat(40)};
+        config.connection.authentication.clientCertificate = {enabled: true, certificate: "", key: ""};
+        config.connection.tls = {enabled: true, ca: "", ignoreCertificateErrors: false};
+        config.customizations.topicPrefix = "";
+        config.identity.identifier = "";
+        expect(validateMqtt(config)).toEqual({});
+    });
+});
+
+describe("mqttHints", () => {
+    it("marks an empty host while MQTT is enabled, like the old page's required field", () => {
+        const config = storedMqtt();
+        config.connection.host = "";
+        expect(mqttHints(config).host).toBe("This field is required");
+
+        config.enabled = false;
+        expect(mqttHints(config).host).toBeUndefined();
+    });
+
+    it("marks an empty username while credentials are enabled", () => {
+        const config = storedMqtt();
+        config.connection.authentication.credentials.username = "";
+        expect(mqttHints(config).username).toBe("This field is required");
+
+        config.connection.authentication.credentials.enabled = false;
+        expect(mqttHints(config).username).toBeUndefined();
+    });
+
+    it("does not mark an empty password", () => {
+        const config = storedMqtt();
+        config.connection.authentication.credentials.password = "";
+        expect(mqttHints(config)).toEqual({});
+    });
+
+    it("marks certificate and key while the client certificate is enabled", () => {
         const config = storedMqtt();
         config.connection.authentication.clientCertificate.enabled = true;
-        expect(validateMqtt(config)).toEqual({certificate: "This field is required", key: "This field is required"});
+        expect(mqttHints(config)).toEqual({certificate: "This field is required", key: "This field is required"});
     });
 });
 

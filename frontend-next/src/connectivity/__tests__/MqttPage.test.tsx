@@ -70,17 +70,28 @@ describe("MqttPage", () => {
         expect(screen.getByRole("button", {name: "Reset"})).toBeDisabled();
     });
 
-    it("blocks saving with an empty host while MQTT is enabled", async () => {
+    it("marks an empty host while MQTT is enabled but saves it, as the robot and the old page accept it", async () => {
         const user = userEvent.setup();
         await renderPage();
 
         await user.clear(screen.getByLabelText("Host"));
 
         expect(screen.getByLabelText("Host")).toHaveAccessibleDescription(expect.stringContaining("This field is required"));
-        expect(save()).toBeDisabled();
+        expect(save()).toBeEnabled();
 
         await user.click(screen.getByRole("switch", {name: "MQTT enabled"}));
-        expect(save()).toBeEnabled();
+        expect(screen.getByLabelText("Host")).not.toHaveAccessibleDescription(expect.stringContaining("This field is required"));
+    });
+
+    it("saves an IPv6 broker address", async () => {
+        const user = userEvent.setup();
+        await renderPage();
+
+        await user.clear(screen.getByLabelText("Host"));
+        await user.type(screen.getByLabelText("Host"), "fd00::1");
+        await user.click(save());
+
+        await waitFor(() => expect(sent().connection.host).toBe("fd00::1"));
     });
 
     it("blocks saving with a port out of range", async () => {
@@ -94,22 +105,24 @@ describe("MqttPage", () => {
         expect(save()).toBeDisabled();
     });
 
-    it("requires username, certificate and key only while their group is enabled", async () => {
+    it("marks username, certificate and key only while their group is enabled, without blocking", async () => {
         const user = userEvent.setup();
         await renderPage();
 
         expect(screen.queryByLabelText("Certificate")).not.toBeInTheDocument();
         await user.click(screen.getByRole("switch", {name: "Client certificate"}));
         expect(screen.getByLabelText("Certificate")).toHaveAccessibleDescription(expect.stringContaining("This field is required"));
-        expect(save()).toBeDisabled();
+        expect(screen.getByLabelText("Key")).toHaveAccessibleDescription(expect.stringContaining("This field is required"));
+        expect(save()).toBeEnabled();
 
         await user.type(screen.getByLabelText("Certificate"), "CERT");
         await user.click(screen.getByRole("button", {name: "Edit key"}));
         await user.type(screen.getByLabelText("Key"), "KEY");
-        expect(save()).toBeEnabled();
+        expect(screen.getByLabelText("Certificate")).not.toHaveAccessibleDescription(expect.stringContaining("This field is required"));
 
         await user.clear(screen.getByLabelText("Username"));
-        expect(save()).toBeDisabled();
+        expect(screen.getByLabelText("Username")).toHaveAccessibleDescription(expect.stringContaining("This field is required"));
+        expect(save()).toBeEnabled();
     });
 
     it("sanitises what is typed and saves the old page's payload", async () => {

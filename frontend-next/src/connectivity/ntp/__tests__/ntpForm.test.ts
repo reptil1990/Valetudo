@@ -1,6 +1,6 @@
 import { NTPClientConfiguration } from "@api/types";
 import { describe, expect, it } from "vitest";
-import { hoursToMs, msToHours, msToSeconds, ntpPayload, ntpStateTitle, secondsToMs, validateNtp } from "../ntpForm";
+import { hoursToMs, msToHours, msToSeconds, ntpHints, ntpPayload, ntpStateTitle, secondsToMs, validateNtp } from "../ntpForm";
 
 const stored = (): NTPClientConfiguration => {
     return {enabled: true, server: "valetudo.pool.ntp.org", port: 123, interval: 28_800_000, timeout: 10_000};
@@ -22,21 +22,34 @@ describe("NTP unit conversion", () => {
 
 describe("validateNtp", () => {
     it("accepts the stored configuration", () => {
-        expect(validateNtp(stored())).toEqual({});
+        expect(validateNtp(stored(), stored())).toEqual({});
     });
 
-    it("requires a server while enabled", () => {
-        expect(validateNtp({...stored(), server: ""}).server).toBe("This field is required");
-        expect(validateNtp({...stored(), server: "", enabled: false}).server).toBeUndefined();
+    it("does not block an empty server, which the robot accepts", () => {
+        expect(validateNtp({...stored(), server: ""}, stored())).toEqual({});
     });
 
-    it("keeps port, interval and timeout within the old page's bounds", () => {
-        expect(validateNtp({...stored(), port: 0}).port).toBe("Enter a port between 1 and 65535");
-        expect(validateNtp({...stored(), port: NaN}).port).toBe("Enter a port between 1 and 65535");
-        expect(validateNtp({...stored(), interval: hoursToMs("25")}).interval).toBe("Enter between 1 and 24 hours");
-        expect(validateNtp({...stored(), interval: hoursToMs("0")}).interval).toBe("Enter between 1 and 24 hours");
-        expect(validateNtp({...stored(), timeout: secondsToMs("4")}).timeout).toBe("Enter between 5 and 60 seconds");
-        expect(validateNtp({...stored(), timeout: secondsToMs("61")}).timeout).toBe("Enter between 5 and 60 seconds");
+    it("keeps typed port, interval and timeout within the old page's bounds", () => {
+        expect(validateNtp({...stored(), port: 0}, stored()).port).toBe("Enter a port between 1 and 65535");
+        expect(validateNtp({...stored(), port: NaN}, stored()).port).toBe("Enter a port between 1 and 65535");
+        expect(validateNtp({...stored(), interval: hoursToMs("25")}, stored()).interval).toBe("Enter between 1 and 24 hours");
+        expect(validateNtp({...stored(), interval: hoursToMs("0")}, stored()).interval).toBe("Enter between 1 and 24 hours");
+        expect(validateNtp({...stored(), timeout: secondsToMs("4")}, stored()).timeout).toBe("Enter between 5 and 60 seconds");
+        expect(validateNtp({...stored(), timeout: secondsToMs("61")}, stored()).timeout).toBe("Enter between 5 and 60 seconds");
+    });
+
+    it("accepts stored values outside those bounds, but never an empty number field", () => {
+        const custom = {...stored(), interval: 1_800_000, timeout: 2_000};
+        expect(validateNtp(custom, custom)).toEqual({});
+        expect(validateNtp({...custom, interval: NaN}, custom).interval).toBe("Enter between 1 and 24 hours");
+    });
+});
+
+describe("ntpHints", () => {
+    it("marks an empty server while enabled without blocking", () => {
+        expect(ntpHints({...stored(), server: ""}).server).toBe("This field is required");
+        expect(ntpHints({...stored(), server: "", enabled: false})).toEqual({});
+        expect(ntpHints({...stored(), server: "fd00::1"})).toEqual({});
     });
 });
 

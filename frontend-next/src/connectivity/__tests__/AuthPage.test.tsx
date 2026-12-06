@@ -74,20 +74,34 @@ describe("AuthPage", () => {
         }));
     });
 
-    it("needs the password again to change the username of an enabled basic auth", async () => {
+    it("changes the username of an enabled basic auth with a new password", async () => {
         const user = userEvent.setup();
         responses.fetchHTTPBasicAuthConfiguration = {enabled: true, username: "valetudo", password: ""};
         renderWithApi(<AuthPage/>);
 
         await user.type(await screen.findByLabelText("Username"), "2");
-        expect(save()).toBeDisabled();
-
         await user.type(screen.getByLabelText("Password"), "pw");
         await user.click(save());
 
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
         await waitFor(() => expect(vi.mocked(client.sendHTTPBasicAuthConfiguration).mock.calls[0]?.[0]).toEqual({
             enabled: true, username: "valetudo2", password: "pw",
+        }));
+    });
+
+    it("warns but does not block saving an enabled basic auth without a password, as the old page allowed", async () => {
+        const user = userEvent.setup();
+        responses.fetchHTTPBasicAuthConfiguration = {enabled: true, username: "valetudo", password: ""};
+        renderWithApi(<AuthPage/>);
+
+        expect(await screen.findByLabelText("Password")).not.toHaveAccessibleDescription(expect.stringContaining("empty password"));
+        await user.type(screen.getByLabelText("Username"), "2");
+
+        expect(screen.getByLabelText("Password")).toHaveAccessibleDescription(expect.stringContaining("empty password"));
+        await user.click(save());
+
+        await waitFor(() => expect(vi.mocked(client.sendHTTPBasicAuthConfiguration).mock.calls[0]?.[0]).toEqual({
+            enabled: true, username: "valetudo2", password: "",
         }));
     });
 });

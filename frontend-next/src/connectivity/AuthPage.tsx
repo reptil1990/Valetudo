@@ -2,7 +2,7 @@ import { useHTTPBasicAuthConfigurationMutation, useHTTPBasicAuthConfigurationQue
 import { HTTPBasicAuthConfiguration } from "@api/types";
 import React from "react";
 import { ConfirmSheet, InfoBox, PageHeader, PasswordField, Skeleton } from "../components";
-import { authPayload, enablesAuth, validateAuth } from "./auth/authForm";
+import { authHints, authPayload, enablesAuth, validateAuth } from "./auth/authForm";
 import styles from "./connectivity.module.css";
 import { Field } from "./form/Field";
 import { SaveBar } from "./form/SaveBar";
@@ -17,7 +17,9 @@ const AuthPage = (): React.ReactElement => {
     const config = form.value;
     const [confirming, setConfirming] = React.useState(false);
 
-    const errors = config ? validateAuth(config) : {};
+    const blocking = config && storedConfig ? validateAuth(config, storedConfig) : {};
+    const hints = config && storedConfig && form.dirty ? authHints(config, storedConfig) : {};
+    const errors = {...hints, ...blocking};
 
     const save = (next: HTTPBasicAuthConfiguration): void => {
         updateConfig(authPayload(next), {onSuccess: form.reset});
@@ -76,7 +78,7 @@ const AuthPage = (): React.ReactElement => {
                 <>
                     <SaveBar
                         dirty={form.dirty}
-                        valid={Object.keys(errors).length === 0}
+                        valid={Object.keys(blocking).length === 0}
                         saving={updating}
                         onReset={form.reset}
                         onSave={() => {

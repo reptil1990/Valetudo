@@ -9,7 +9,17 @@ import { numberToInput } from "./form/formUtils";
 import { SaveBar } from "./form/SaveBar";
 import { ToggleRow } from "./form/ToggleRow";
 import { useSettingsForm } from "./form/useSettingsForm";
-import { hoursToMs, msToHours, msToSeconds, ntpPayload, ntpStateTitle, ntpStateTone, secondsToMs, validateNtp } from "./ntp/ntpForm";
+import {
+    hoursToMs,
+    msToHours,
+    msToSeconds,
+    ntpHints,
+    ntpPayload,
+    ntpStateTitle,
+    ntpStateTone,
+    secondsToMs,
+    validateNtp,
+} from "./ntp/ntpForm";
 import { RefreshButton } from "./RefreshButton";
 import { Section, StatusLine } from "./Section";
 
@@ -38,11 +48,12 @@ const NtpStatusSection = (): React.ReactElement => {
     return <Section title="Status" busy={isPending && !isError}>{content}</Section>;
 };
 
-const NtpConfigSection = ({config, onChange}: {
+const NtpConfigSection = ({config, stored, onChange}: {
     config: NTPClientConfiguration,
+    stored: NTPClientConfiguration,
     onChange: (config: NTPClientConfiguration) => void
 }): React.ReactElement => {
-    const errors = validateNtp(config);
+    const errors = {...ntpHints(config), ...validateNtp(config, stored)};
     const disabled = !config.enabled;
 
     return (
@@ -99,10 +110,10 @@ const NtpPage = (): React.ReactElement => {
     let body: React.ReactNode;
     if (isError) {
         body = <Section title="Configuration"><p className={styles.error}>Error loading NTP Client configuration</p></Section>;
-    } else if (isPending || !config) {
+    } else if (isPending || !config || !storedConfig) {
         body = <Section title="Configuration" busy><Skeleton height={160}/></Section>;
     } else {
-        body = <NtpConfigSection config={config} onChange={form.update}/>;
+        body = <NtpConfigSection config={config} stored={storedConfig} onChange={form.update}/>;
     }
 
     return (
@@ -122,10 +133,10 @@ const NtpPage = (): React.ReactElement => {
                     </p>
                 </InfoBox>
             </div>
-            {config && (
+            {config && storedConfig && (
                 <SaveBar
                     dirty={form.dirty}
-                    valid={Object.keys(validateNtp(config)).length === 0}
+                    valid={Object.keys(validateNtp(config, storedConfig)).length === 0}
                     saving={updating}
                     onReset={form.reset}
                     onSave={() => {

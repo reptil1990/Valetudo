@@ -28,15 +28,18 @@ export const topicPrefixInput = (value: string): string => sanitizeStringForMQTT
 
 export const identifierInput = (value: string): string => sanitizeStringForMQTT(value, false);
 
+// What the robot refuses (its schema wants an integer port from 1 to 65535): blocks saving
 export const validateMqtt = (config: MQTTConfiguration): MqttErrors => {
+    return isPort(config.connection.port) ? {} : {port: PORT_RANGE};
+};
+
+// The old page's required fields: the robot accepts them empty and so did the old page, so they are marked but do not block saving
+export const mqttHints = (config: MQTTConfiguration): MqttErrors => {
     const errors: MqttErrors = {};
     const {credentials, clientCertificate} = config.connection.authentication;
 
     if (config.enabled && config.connection.host === "") {
         errors.host = REQUIRED;
-    }
-    if (!isPort(config.connection.port)) {
-        errors.port = PORT_RANGE;
     }
     if (credentials.enabled && credentials.username === "") {
         errors.username = REQUIRED;

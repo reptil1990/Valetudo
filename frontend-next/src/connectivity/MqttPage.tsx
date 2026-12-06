@@ -10,7 +10,7 @@ import styles from "./connectivity.module.css";
 import { SaveBar } from "./form/SaveBar";
 import { useSettingsForm } from "./form/useSettingsForm";
 import { MqttStatusSection } from "./mqtt/MqttStatusSection";
-import { isMqttModified, mqttPayload, validateMqtt } from "./mqtt/mqttForm";
+import { isMqttModified, mqttHints, mqttPayload, validateMqtt } from "./mqtt/mqttForm";
 import { AuthenticationSection, ConnectionSection, CustomizationsSection, ExposedCapabilitiesSection } from "./mqtt/sections";
 import { RefreshButton } from "./RefreshButton";
 import { Section } from "./Section";
@@ -23,7 +23,8 @@ const MqttPage = (): React.ReactElement => {
 
     const form = useSettingsForm(storedConfig, isMqttModified);
     const config = form.value;
-    const errors = config ? validateMqtt(config) : {};
+    const blocking = config ? validateMqtt(config) : {};
+    const errors = config ? {...mqttHints(config), ...blocking} : {};
 
     let body: React.ReactNode;
     if (configError || propertiesError) {
@@ -67,7 +68,7 @@ const MqttPage = (): React.ReactElement => {
             {config && properties && (
                 <SaveBar
                     dirty={form.dirty}
-                    valid={Object.keys(errors).length === 0}
+                    valid={Object.keys(blocking).length === 0}
                     saving={updating}
                     onReset={form.reset}
                     onSave={() => {
