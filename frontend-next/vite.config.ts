@@ -31,5 +31,9 @@ export default defineConfig({
         globals: false,
         css: true,
         setupFiles: ["./vitest.setup.ts"],
+        alias: [
+            // The browser build, as in the app: axios' Node build loads follow-redirects, which warns when it sees a DOM
+            {find: /^axios$/, replacement: fromHere("node_modules/axios/dist/esm/axios.js")},
+        ],
     },
 });
