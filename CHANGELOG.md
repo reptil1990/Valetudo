@@ -1,13 +1,13 @@
 # Changelog of this fork
 
 This file lists what this unofficial fork changes on top of upstream Valetudo.
-Fork versions are named after the upstream version they are based on, plus `-rN`.
+Up to `2026.10.0-r2`, fork versions were named after the upstream version they are based on, plus `-rN`. From `2026.11.0` on the fork counts its own versions, which no longer match upstream's numbering.
 
 For upstream's own changes see the [upstream releases](https://github.com/Hypfer/Valetudo/releases).
 
-## Unreleased
+## 2026.11.0 – 2026-12-06
 
-Based on upstream 2026.10.0. On `master`, not published as a release yet.
+Based on upstream 2026.10.0.
 
 ### Added – the "Glass" user interface
 
@@ -78,7 +78,7 @@ A second, completely new web interface in a glass-tile look. It is built from sc
 ### Known limitations
 
 - Verified on a Roborock S5 and against the mock robot. Not yet verified on a real robot: camera stream, obstacle images, dock and mop settings, operation mode.
-- The map still uses the classic pixel rendering and structure icons.
+- The map still uses the classic pixel rendering.
 - Saving virtual walls snaps existing walls to the map grid and to 5° steps – behaviour inherited from the classic interface.
 - If the browser's "forward" is blocked by the unsaved-changes question, later history entries are dropped.
 - Hand-editing `webserver.defaultUi` in the config file to an invalid value makes Valetudo reset the whole config to defaults (a `.backup` copy is kept) – the same as for any other invalid config value.

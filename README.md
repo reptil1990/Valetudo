@@ -52,7 +52,7 @@ Lidar looks through glass and into mirrors, which leaves ghost areas on the map.
 
 ### Other changes
 
-- **Updater:** The built-in updater fetches releases from this fork instead of upstream. Fork versions carry an `-rN` suffix (e.g. `2026.10.0-r2`).
+- **Updater:** The built-in updater fetches releases from this fork instead of upstream. The fork counts its own versions (e.g. `2026.11.0`), which do not match upstream's numbering.
 - **Mova V50 Ultra:** Added the "Fan Speed Turbo" quirk (one-time higher suction power), already available upstream for the X40/L40/P10.
 - **Webserver:** Optional HTTPS server (`webserver.https` in the config, disabled by default) running alongside plain HTTP. `util/generate_https_cert.ps1` creates a name-constrained local CA and a matching robot certificate.
 - **Manual control:** "Gyro" input mode in both interfaces: hold the button and tilt the phone to drive. Requires HTTPS; the phone's orientation when pressing the button is the neutral position.
