@@ -139,7 +139,8 @@ describe("AppShell", () => {
     ])("renders the %s page inside the shell", async (path, title) => {
         renderApp(path);
 
-        expect(await screen.findByRole("heading", {name: title, level: 1})).toBeInTheDocument();
+        // The chunks are loaded already; some pages (e.g. the help text) still take a while to render on a busy machine
+        expect(await screen.findByRole("heading", {name: title, level: 1}, {timeout: 5000})).toBeInTheDocument();
         expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
     });
 

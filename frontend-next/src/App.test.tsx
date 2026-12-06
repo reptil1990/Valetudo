@@ -25,7 +25,8 @@ describe("App", () => {
     it("renders the component gallery at /_components", async () => {
         renderGallery();
 
-        expect(await screen.findByRole("heading", {name: "Components", level: 1})).toBeInTheDocument();
+        // Rendering every component takes a while on a busy machine; only that part is left to a timeout
+        expect(await screen.findByRole("heading", {name: "Components", level: 1}, {timeout: 5000})).toBeInTheDocument();
     });
 
     it("switches the theme setting from the gallery", async () => {
