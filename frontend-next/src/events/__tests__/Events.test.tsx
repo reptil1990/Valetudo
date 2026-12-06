@@ -83,7 +83,7 @@ describe("Events", () => {
             setUp([event("DustBinFullValetudoEvent")]);
             renderApp("/");
 
-            const nav = screen.getByRole("navigation", {name: "Main"});
+            const nav = await screen.findByRole("navigation", {name: "Main"});
             const bell = await within(nav).findByRole("button", {name: "Events, 1 unprocessed"});
             expect(bell).toHaveTextContent("Events");
             expect(bell).toHaveTextContent("1");

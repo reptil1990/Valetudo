@@ -1,0 +1,35 @@
+.screen {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20vh var(--sp-3) var(--sp-4);
+}
+
+.card {
+    composes: surface from "../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-5);
+    width: min(100%, 360px);
+    padding: var(--sp-6) var(--sp-5);
+    border-radius: var(--radius-tile);
+}
+
+.logo {
+    display: block;
+    width: min(100%, 270px);
+    height: auto;
+}
+
+.progress {
+    width: min(100%, 200px);
+    border-radius: var(--radius-pill);
+}
+
+.text {
+    font-size: 14px;
+    color: var(--text-muted);
+}
