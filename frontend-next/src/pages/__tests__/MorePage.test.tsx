@@ -69,15 +69,15 @@ describe("MorePage", () => {
             ["System Information", "/system"],
             ["General Help", "/help"],
             ["About Valetudo", "/about"],
-            ["Back to classic UI", "../"],
+            ["Open classic UI", "../classic/"],
         ]);
     });
 
-    it("leaves the classic UI only through Back to classic UI", () => {
+    it("leaves for the classic UI only through Open classic UI", () => {
         renderMore(Object.values(Capability), true);
 
         const classicLinks = screen.getAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("../"));
-        expect(classicLinks.map(link => link.textContent)).toEqual(["Back to classic UI", "Swagger UI"]);
+        expect(classicLinks.map(link => link.textContent)).toEqual(["Open classic UI", "Swagger UI"]);
     });
 
     it("does not offer the analytics page", () => {

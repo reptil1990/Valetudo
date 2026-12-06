@@ -88,7 +88,7 @@ const groups: Group[] = [
             {to: "/system", label: "System Information"},
             {to: "/help", label: "General Help"},
             {to: "/about", label: "About Valetudo"},
-            {to: "../", label: "Back to classic UI", kind: "url"},
+            {to: "../classic/", label: "Open classic UI", kind: "url"},
         ],
     },
 ];

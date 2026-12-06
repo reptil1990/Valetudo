@@ -1,11 +1,13 @@
 import {
+    useDefaultUiMutation,
+    useDefaultUiQuery,
     useRestoreDefaultConfigurationMutation,
     useUpdaterConfigurationMutation,
     useUpdaterConfigurationQuery,
     useValetudoCustomizationsMutation,
     useValetudoCustomizationsQuery,
 } from "@api/hooks";
-import { UpdaterConfiguration } from "@api/types";
+import { DefaultUi, UpdaterConfiguration } from "@api/types";
 import React from "react";
 import { CapsuleButton, ConfirmSheet, SelectSheet, SelectSheetOption, SettingRow, Sheet, TextField } from "../../components";
 import styles from "./Options.module.css";
@@ -119,6 +121,41 @@ export const UpdateChannelRow = (): React.ReactElement => {
                         options={updateProviders}
                         value={current?.value}
                         onSelect={provider => updateConfiguration({updateProvider: provider})}
+                    />
+                </>
+            )}
+        />
+    );
+};
+
+const defaultUis: SelectSheetOption<DefaultUi>[] = [
+    {value: "classic", label: "Classic"},
+    {value: "glass", label: "Glass (new)"},
+];
+
+export const DefaultUiRow = (): React.ReactElement => {
+    const {data: configuration, isPending, isError} = useDefaultUiQuery();
+    const {mutate: updateDefaultUi, isPending: updating} = useDefaultUiMutation();
+    const [open, setOpen] = React.useState(false);
+    const current = defaultUis.find(option => option.value === configuration?.defaultUi);
+
+    return (
+        <SettingRow
+            label="Default user interface"
+            description="Decides which interface opens at the robot's address. The other one stays available at /classic/ or /next/."
+            disabled={isError}
+            control={isError ? <span className={styles.error}>Error</span> : (
+                <>
+                    <CapsuleButton aria-haspopup="dialog" loading={isPending || updating} onClick={() => setOpen(true)}>
+                        {current?.label ?? "Select"}
+                    </CapsuleButton>
+                    <SelectSheet
+                        open={open}
+                        onClose={() => setOpen(false)}
+                        title="Default user interface"
+                        options={defaultUis}
+                        value={current?.value}
+                        onSelect={defaultUi => updateDefaultUi({defaultUi: defaultUi})}
                     />
                 </>
             )}

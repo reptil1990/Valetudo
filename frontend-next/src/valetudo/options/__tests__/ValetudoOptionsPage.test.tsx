@@ -26,11 +26,12 @@ describe("ValetudoOptionsPage", () => {
         Object.assign(responses, {
             fetchValetudoCustomizations: {friendlyName: ""},
             fetchUpdaterConfiguration: {updateProvider: "github"},
+            fetchDefaultUi: {defaultUi: "glass"},
             fetchDuststreamingProperties: {width: 640, height: 480, duststreamerInstalled: false},
             fetchDuststreamingConfiguration: {enabled: false},
             fetchSystemRuntimeInfo: {execPath: "/usr/local/bin/valetudo"},
         });
-        for (const fn of [client.sendRestoreDefaultConfigurationAction, client.sendValetudoCustomizations, client.sendUpdaterConfiguration, client.sendDuststreamingConfiguration]) {
+        for (const fn of [client.sendRestoreDefaultConfigurationAction, client.sendValetudoCustomizations, client.sendUpdaterConfiguration, client.sendDuststreamingConfiguration, client.sendDefaultUi]) {
             vi.mocked(fn).mockClear();
         }
     });
@@ -134,6 +135,38 @@ describe("ValetudoOptionsPage", () => {
 
         expect(client.sendUpdaterConfiguration).toHaveBeenCalledWith({updateProvider: "github_nightly"});
         expect(await within(channel).findByRole("button", {name: "Nightly"})).toBeInTheDocument();
+    });
+
+    it("shows the default user interface and switches it", async () => {
+        const user = userEvent.setup();
+        renderPage();
+
+        const defaultUi = row("Default user interface");
+        expect(defaultUi).toHaveAccessibleDescription("Decides which interface opens at the robot's address. The other one stays available at /classic/ or /next/.");
+
+        const button = await within(defaultUi).findByRole("button", {name: "Glass (new)"});
+        await waitFor(() => expect(button).toBeEnabled());
+        await user.click(button);
+        responses.fetchDefaultUi = {defaultUi: "classic"};
+        await user.click(within(screen.getByRole("dialog", {name: "Default user interface"})).getByRole("button", {name: "Classic"}));
+
+        expect(client.sendDefaultUi).toHaveBeenCalledWith({defaultUi: "classic"});
+        expect(await within(defaultUi).findByRole("button", {name: "Classic"})).toBeInTheDocument();
+    });
+
+    it("keeps the robot's default user interface and shows a toast when the write fails", async () => {
+        const user = userEvent.setup();
+        vi.mocked(client.sendDefaultUi).mockRejectedValueOnce(new Error("robot unreachable"));
+        renderPage();
+
+        const defaultUi = row("Default user interface");
+        const button = await within(defaultUi).findByRole("button", {name: "Glass (new)"});
+        await waitFor(() => expect(button).toBeEnabled());
+        await user.click(button);
+        await user.click(within(screen.getByRole("dialog")).getByRole("button", {name: "Classic"}));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(/Default user interface.*robot unreachable/s);
+        expect(await within(defaultUi).findByRole("button", {name: "Glass (new)"})).toBeEnabled();
     });
 
     it("offers camera streaming only with the dust streaming capability", async () => {

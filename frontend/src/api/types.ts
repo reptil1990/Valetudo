@@ -344,6 +344,12 @@ export interface HTTPBasicAuthConfiguration {
     password: string;
 }
 
+export type DefaultUi = "classic" | "glass";
+
+export interface DefaultUiConfiguration {
+    defaultUi: DefaultUi;
+}
+
 export interface NetworkAdvertisementConfiguration {
     enabled: boolean;
 }

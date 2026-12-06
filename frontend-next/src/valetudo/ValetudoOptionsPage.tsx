@@ -6,7 +6,7 @@ import optionStyles from "../robot/options/options.module.css";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
 import { ThemeSetting, useTheme } from "../shell/ThemeProvider";
 import { CameraStreamingRow } from "./options/CameraStreamingRow";
-import { FriendlyNameRow, RestoreDefaultsRow, UpdateChannelRow } from "./options/ValetudoSettingRows";
+import { DefaultUiRow, FriendlyNameRow, RestoreDefaultsRow, UpdateChannelRow } from "./options/ValetudoSettingRows";
 
 const themeOptions: SegmentedControlOption<ThemeSetting>[] = [
     {value: "auto", label: "Auto"},
@@ -28,6 +28,7 @@ const ValetudoOptionsPage = (): React.ReactElement => {
                 <OptionGroup title="General">
                     <FriendlyNameRow/>
                     <UpdateChannelRow/>
+                    <DefaultUiRow/>
                 </OptionGroup>
                 {duststreamingSupported && (
                     <OptionGroup title="Camera">

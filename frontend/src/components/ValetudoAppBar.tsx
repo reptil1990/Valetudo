@@ -306,9 +306,9 @@ const menuTree: Array<MenuEntry | MenuSubEntry | MenuSubheader> = [
     {
         kind: "MenuEntry",
         route: "./next/",
-        title: "New UI (preview)",
+        title: "New UI",
         menuIcon: PreviewIcon,
-        menuText: "New UI (preview)",
+        menuText: "New UI",
         plainLink: true
     },
     {

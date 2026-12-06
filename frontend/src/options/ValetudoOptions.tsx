@@ -4,12 +4,16 @@ import {
     SystemUpdateAlt as UpdaterIcon,
     Badge as FriendlyNameIcon,
     Equalizer as StatisticsIcon,
+    Preview as DefaultUiIcon,
 } from "@mui/icons-material";
 import {ListMenu} from "../components/list_menu/ListMenu";
 import PaperContainer from "../components/PaperContainer";
 import {
     UpdaterConfiguration,
     Capability,
+    DefaultUi,
+    useDefaultUiMutation,
+    useDefaultUiQuery,
     useRestoreDefaultConfigurationMutation,
     useUpdaterConfigurationMutation,
     useUpdaterConfigurationQuery,
@@ -138,6 +142,49 @@ const UpdateProviderSelectListMenuItem = (): React.ReactElement => {
     );
 };
 
+const defaultUis : Array<SelectListMenuItemOption> = [
+    {
+        value: "classic",
+        label: "Classic"
+    },
+    {
+        value: "glass",
+        label: "Glass (new)"
+    }
+];
+
+const DefaultUiSelectListMenuItem = (): React.ReactElement => {
+    const {
+        data: storedConfiguration,
+        isPending: configurationPending,
+        isError: configurationError,
+    } = useDefaultUiQuery();
+
+    const {mutate: updateConfiguration, isPending: configurationUpdating} = useDefaultUiMutation();
+
+    const disabled = configurationPending || configurationUpdating || configurationError;
+
+    const currentValue = defaultUis.find(option => option.value === storedConfiguration?.defaultUi) ?? {value: "", label: ""};
+
+    return (
+        <SelectListMenuItem
+            options={defaultUis}
+            currentValue={currentValue}
+            setValue={(e) => {
+                updateConfiguration({
+                    defaultUi: e.value as DefaultUi
+                });
+            }}
+            disabled={disabled}
+            loadingOptions={false}
+            loadError={configurationError}
+            primaryLabel="Default user interface"
+            secondaryLabel="Decides which interface opens at the robot's address. The other one stays available at /classic/ or /next/."
+            icon={<DefaultUiIcon/>}
+        />
+    );
+};
+
 const ValetudoOptions = (): React.ReactElement => {
     const [duststreamingCapabilitySupported] = useCapabilitiesSupported(
         Capability.Duststreaming,
@@ -149,6 +196,7 @@ const ValetudoOptions = (): React.ReactElement => {
             <SpacerListMenuItem key={"spacer0"}/>,
             <FriendlyNameEditModalListMenuItem key={"friendlyName"}/>,
             <UpdateProviderSelectListMenuItem key={"updateProviderSelect"}/>,
+            <DefaultUiSelectListMenuItem key={"defaultUiSelect"}/>,
             <LinkListMenuItem
                 key={"analytics"}
                 url="/options/valetudo/analytics"

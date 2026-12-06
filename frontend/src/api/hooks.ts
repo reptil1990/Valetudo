@@ -20,6 +20,7 @@ import {
     fetchCurrentStatistics,
     fetchCurrentStatisticsProperties,
     fetchDoNotDisturbConfiguration,
+    fetchDefaultUi,
     fetchHTTPBasicAuthConfiguration,
     fetchKeyLockState,
     fetchManualControlProperties,
@@ -60,6 +61,7 @@ import {
     sendConsumableReset,
     sendDoNotDisturbConfiguration,
     sendGoToCommand,
+    sendDefaultUi,
     sendHTTPBasicAuthConfiguration,
     sendJoinSegmentsCommand,
     sendKeyLockEnable,
@@ -173,6 +175,7 @@ import {
     ConsumableId,
     DoNotDisturbConfiguration,
     HighResolutionManualControlInteraction,
+    DefaultUiConfiguration,
     HTTPBasicAuthConfiguration,
     ManualControlInteraction,
     MapSegmentationActionRequestParameters,
@@ -223,6 +226,7 @@ enum QueryKey {
     MQTTStatus = "mqtt_status",
     MQTTProperties = "mqtt_properties",
     HTTPBasicAuth = "http_basic_auth",
+    DefaultUi = "default_ui",
     NetworkAdvertisementConfiguration = "network_advertisement_configuration",
     NetworkAdvertisementProperties = "network_advertisement_properties",
     NTPClientStatus = "ntp_client_status",
@@ -861,6 +865,25 @@ export const useHTTPBasicAuthConfigurationMutation = () => {
             return sendHTTPBasicAuthConfiguration(configuration).then(fetchHTTPBasicAuthConfiguration);
         },
         onError: useOnSettingsChangeError("HTTP Basic Auth")
+    });
+};
+
+export const useDefaultUiQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.DefaultUi],
+        queryFn: fetchDefaultUi,
+
+        staleTime: Infinity,
+    });
+};
+
+export const useDefaultUiMutation = () => {
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.DefaultUi],
+        mutationFn: (configuration: DefaultUiConfiguration) => {
+            return sendDefaultUi(configuration).then(fetchDefaultUi);
+        },
+        onError: useOnSettingsChangeError("Default user interface")
     });
 };
 

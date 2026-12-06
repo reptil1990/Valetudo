@@ -20,6 +20,7 @@ import {
     ConsumableId,
     ConsumableProperties,
     ConsumableState,
+    DefaultUiConfiguration,
     DoNotDisturbConfiguration,
     HighResolutionManualControlInteraction,
     HTTPBasicAuthConfiguration,
@@ -588,6 +589,24 @@ export const sendHTTPBasicAuthConfiguration = async (configuration: HTTPBasicAut
         .then(({status}) => {
             if (status !== 200) {
                 throw new Error("Could not update HTTP basic auth configuration");
+            }
+        });
+};
+
+export const fetchDefaultUi = async (): Promise<DefaultUiConfiguration> => {
+    return valetudoAPI
+        .get<DefaultUiConfiguration>("/valetudo/config/interfaces/http/ui")
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const sendDefaultUi = async (configuration: DefaultUiConfiguration): Promise<void> => {
+    return valetudoAPI
+        .put("/valetudo/config/interfaces/http/ui", configuration)
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not update default user interface");
             }
         });
 };

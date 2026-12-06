@@ -173,7 +173,7 @@ describe("AppShell", () => {
         expect(await screen.findByRole("link", {name: "Timers"})).toHaveAttribute("href", "#/timers");
         expect(screen.getByRole("link", {name: "Connectivity"})).toHaveAttribute("href", "#/options/connectivity");
         expect(screen.queryByRole("link", {name: "Consumables"})).not.toBeInTheDocument();
-        expect(screen.getByRole("link", {name: "Back to classic UI"})).toHaveAttribute("href", "../");
+        expect(screen.getByRole("link", {name: "Open classic UI"})).toHaveAttribute("href", "../classic/");
 
         await user.click(screen.getByRole("button", {name: "Dark"}));
         expect(document.documentElement).toHaveAttribute("data-theme", "dark");
