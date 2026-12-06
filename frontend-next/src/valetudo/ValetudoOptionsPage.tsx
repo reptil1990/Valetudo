@@ -1,17 +1,42 @@
+import { Capability } from "@api/types";
 import React from "react";
-import { PageHeader, Tile } from "../components";
-import pageStyles from "../pages/Page.module.css";
-import { ClassicLink } from "../shell/ClassicLink";
+import { PageHeader, SegmentedControl, SegmentedControlOption } from "../components";
+import { OptionGroup } from "../robot/options/OptionGroup";
+import optionStyles from "../robot/options/options.module.css";
+import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
+import { ThemeSetting, useTheme } from "../shell/ThemeProvider";
+import { CameraStreamingRow } from "./options/CameraStreamingRow";
+import { FriendlyNameRow, RestoreDefaultsRow, UpdateChannelRow } from "./options/ValetudoSettingRows";
+
+const themeOptions: SegmentedControlOption<ThemeSetting>[] = [
+    {value: "auto", label: "Auto"},
+    {value: "light", label: "Light"},
+    {value: "dark", label: "Dark"},
+];
 
 const ValetudoOptionsPage = (): React.ReactElement => {
+    const [duststreamingSupported] = useCapabilitiesSupported(Capability.Duststreaming);
+    const {setting, setSetting} = useTheme();
+
     return (
-        <div className={pageStyles.page}>
-            <PageHeader title="Valetudo options" back/>
-            <div className={pageStyles.grid}>
-                <Tile>
-                    <p>Coming soon</p>
-                    <ClassicLink to="/options/valetudo" className={pageStyles.capsuleLink}>Open in classic UI</ClassicLink>
-                </Tile>
+        <div className={optionStyles.page}>
+            <PageHeader title="Valetudo options" subtitle="Tunables and actions provided by Valetudo" back/>
+            <div className={optionStyles.grid}>
+                <OptionGroup title="Configuration">
+                    <RestoreDefaultsRow/>
+                </OptionGroup>
+                <OptionGroup title="General">
+                    <FriendlyNameRow/>
+                    <UpdateChannelRow/>
+                </OptionGroup>
+                {duststreamingSupported && (
+                    <OptionGroup title="Camera">
+                        <CameraStreamingRow/>
+                    </OptionGroup>
+                )}
+                <OptionGroup title="Appearance">
+                    <SegmentedControl aria-label="Theme" options={themeOptions} value={setting} onChange={setSetting}/>
+                </OptionGroup>
             </div>
         </div>
     );

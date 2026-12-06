@@ -1,17 +1,15 @@
+import { HelpText } from "@classic/valetudo/res/HelpText";
 import React from "react";
-import { PageHeader, Tile } from "../components";
-import pageStyles from "../pages/Page.module.css";
-import { ClassicLink } from "../shell/ClassicLink";
+import { PageHeader } from "../components";
+import optionStyles from "../robot/options/options.module.css";
+import { MarkdownSections } from "./help/MarkdownSections";
 
 const HelpPage = (): React.ReactElement => {
     return (
-        <div className={pageStyles.page}>
+        <div className={optionStyles.page}>
             <PageHeader title="General help" back/>
-            <div className={pageStyles.grid}>
-                <Tile>
-                    <p>Coming soon</p>
-                    <ClassicLink to="/valetudo/help" className={pageStyles.capsuleLink}>Open in classic UI</ClassicLink>
-                </Tile>
+            <div className={optionStyles.grid}>
+                <MarkdownSections markdown={HelpText}/>
             </div>
         </div>
     );

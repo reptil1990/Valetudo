@@ -1,0 +1,121 @@
+.status {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+
+.badge {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--control-fill);
+    color: var(--text);
+}
+
+.badge[data-state="ValetudoUpdaterNoUpdateRequiredState"] {
+    color: var(--ok);
+}
+
+.badge[data-state="ValetudoUpdaterApplyPendingState"] {
+    color: var(--warn);
+}
+
+.text {
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.5;
+}
+
+.download {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.version {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 600;
+}
+
+.progress {
+    width: 100%;
+    height: 8px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--control-fill);
+    accent-color: var(--accent);
+    overflow: hidden;
+}
+
+.progress::-webkit-progress-bar {
+    background: var(--control-fill);
+}
+
+.progress::-webkit-progress-value {
+    background: var(--accent);
+}
+
+.progress::-moz-progress-bar {
+    background: var(--accent);
+}
+
+.warning {
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--danger);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--sp-2);
+}
+
+.spinner {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin: 9px;
+    border: 2.5px solid var(--control-border);
+    border-top-color: var(--text);
+    border-radius: 50%;
+    animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Full row, so a long changelog does not stretch the status tile beside it */
+.wide {
+    grid-column: 1 / -1;
+}
+
+.changelog {
+    max-width: 90ch;
+}
+
+.summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.details[open] > .summary {
+    margin-bottom: var(--sp-3);
+}
+
+.error {
+    font-weight: 600;
+    color: var(--danger);
+}

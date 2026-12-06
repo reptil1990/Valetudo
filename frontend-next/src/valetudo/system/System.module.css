@@ -1,0 +1,146 @@
+.error {
+    font-weight: 600;
+    color: var(--danger);
+}
+
+.muted {
+    color: var(--text-muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+}
+
+.bars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.barTitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.ratio {
+    --green: #4fd67a;
+    --teal: #45d0c4;
+    --red: #ff7a6e;
+    --purple: #c49bff;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+}
+
+:global([data-theme="light"]) .ratio {
+    --green: #1e8a3c;
+    --teal: #00786e;
+    --red: #c8283a;
+    --purple: #7a3fc4;
+}
+
+.ratioTrack {
+    display: flex;
+    height: 10px;
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-pill);
+    background: var(--control-fill);
+    overflow: hidden;
+}
+
+.ratioPart {
+    flex-shrink: 0;
+    height: 100%;
+}
+
+.ratioPart[data-tone="green"],
+.swatch[data-tone="green"] {
+    background: var(--green);
+}
+
+.ratioPart[data-tone="teal"],
+.swatch[data-tone="teal"] {
+    background: var(--teal);
+}
+
+.ratioPart[data-tone="red"],
+.swatch[data-tone="red"] {
+    background: var(--red);
+}
+
+.ratioPart[data-tone="purple"],
+.swatch[data-tone="purple"] {
+    background: var(--purple);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.swatch {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--control-border);
+    border-radius: 50%;
+    background: var(--control-fill);
+}
+
+.legendValue {
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+}
+
+.sheetBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.tableWrap {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table :is(th, td) {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--control-border);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.table thead th {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.table tbody th {
+    font-weight: 600;
+}
+
+.table tbody tr:last-child :is(th, td) {
+    border-bottom: 0;
+}
