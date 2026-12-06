@@ -42,6 +42,13 @@
               "blockExternalAccess": {
                 "type": "boolean"
               },
+              "defaultUi": {
+                "type": "string",
+                "enum": [
+                  "classic",
+                  "glass"
+                ]
+              },
               "https": {
                 "type": "object",
                 "additionalProperties": false,
@@ -286,6 +293,22 @@
           },
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "DefaultUiConfigDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "defaultUi"
+        ],
+        "properties": {
+          "defaultUi": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "glass"
+            ]
           }
         }
       },

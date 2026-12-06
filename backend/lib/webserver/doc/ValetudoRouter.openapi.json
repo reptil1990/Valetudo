@@ -306,6 +306,49 @@
       }
     }
   },
+  "/api/v2/valetudo/config/interfaces/http/ui": {
+    "get": {
+      "tags": [
+        "Valetudo"
+      ],
+      "summary": "Get the user interface served at /",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefaultUiConfigDTO"
+              }
+            }
+          }
+        }
+      }
+    },
+    "put": {
+      "tags": [
+        "Valetudo"
+      ],
+      "summary": "Update the user interface served at /",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DefaultUiConfigDTO"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "$ref": "#/components/responses/200"
+        },
+        "400": {
+          "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  },
   "/api/v2/valetudo/config/customizations": {
     "get": {
       "tags": [

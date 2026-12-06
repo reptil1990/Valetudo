@@ -12,6 +12,7 @@
             "password": "valetudo"
         },
         "blockExternalAccess": true,
+        "defaultUi": "classic",
         "https": {
             "enabled": false,
             "port": 443,

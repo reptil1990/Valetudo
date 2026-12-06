@@ -19,7 +19,7 @@ const ValetudoRouter = require("./ValetudoRouter");
 
 
 const fs = require("fs");
-const mountNextFrontend = require("./mountNextFrontend");
+const mountFrontends = require("./mountFrontends");
 const MQTTRouter = require("./MQTTRouter");
 const NetworkAdvertisementManagerRouter = require("./NetworkAdvertisementManagerRouter");
 const NTPClientRouter = require("./NTPClientRouter");
@@ -154,8 +154,13 @@ class WebServer {
 
         this.app.use("/_ssdp/", new SSDPRouter({config: this.config, robot: this.robot, valetudoHelper: this.valetudoHelper}).getRouter());
 
-        mountNextFrontend(this.app, path.join(__dirname, "../../..", "frontend-next/build"));
-        this.app.use(express.static(path.join(__dirname, "../../..", "frontend/build")));
+        mountFrontends(this.app, {
+            classicBuildDir: path.join(__dirname, "../../..", "frontend/build"),
+            nextBuildDir: path.join(__dirname, "../../..", "frontend-next/build"),
+            getDefaultUi: () => {
+                return this.config.get("webserver").defaultUi;
+            }
+        });
 
 
         this.robot.initModelSpecificWebserverRoutes(this.app);

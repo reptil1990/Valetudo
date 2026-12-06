@@ -175,6 +175,22 @@ class ValetudoRouter {
             }
         });
 
+        this.router.get("/config/interfaces/http/ui", (req, res) => {
+            res.json({
+                defaultUi: this.config.get("webserver").defaultUi === "glass" ? "glass" : "classic"
+            });
+        });
+
+        this.router.put("/config/interfaces/http/ui", this.validator, (req, res) => {
+            if (DEFAULT_UIS.includes(req.body.defaultUi)) {
+                this.config.set("webserver", {...this.config.get("webserver"), defaultUi: req.body.defaultUi});
+
+                res.sendStatus(200);
+            } else {
+                res.sendStatus(400);
+            }
+        });
+
         this.router.get("/config/customizations", (req, res) => {
             const valetudoConfig = this.config.get("valetudo");
 
@@ -300,6 +316,7 @@ class ValetudoRouter {
     }
 }
 
+const DEFAULT_UIS = ["classic", "glass"];
 const MAGIC_PRIVACY_STRING = "<redacted>";
 const MQTT_CONFIG_PRIVATE_PATHS = [
     "connection.authentication.credentials.username",
