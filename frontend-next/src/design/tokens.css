@@ -4,6 +4,15 @@
     --blur: 16px;
     --rail-width: 88px;
 
+    /*
+     * Phone heights of the map pages' floating top bars. The bars are sized with them and the shell places its
+     * events button below them, so the two cannot drift apart.
+     * Toolbar: two 44 px buttons, a 2 px gap, 3 px padding and a 1 px border on both sides.
+     * Editor bar: the 44 px button row, an 8 px gap, the 52 px mode switcher, 6 px padding and a 1 px border on both sides.
+     */
+    --map-toolbar-height: 98px;
+    --map-edit-bar-height: 118px;
+
     --sp-1: 4px;
     --sp-2: 8px;
     --sp-3: 12px;

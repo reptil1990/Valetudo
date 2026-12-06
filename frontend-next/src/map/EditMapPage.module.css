@@ -24,6 +24,11 @@
     border-radius: 28px;
 }
 
+/* Two rows with the mode switcher; the shell's events button sits below that height */
+.topBar:has(.switcher) {
+    height: var(--map-edit-bar-height);
+}
+
 .title {
     flex: 1 1 0;
     min-width: 0;
@@ -101,6 +106,10 @@
         right: auto;
         flex-wrap: nowrap;
         max-width: calc(100% - 2 * var(--sp-4));
+    }
+
+    .topBar:has(.switcher) {
+        height: auto;
     }
 
     /* Fixed sizes: the bar sizes itself to its content, which shrinkable items would squeeze */

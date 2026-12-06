@@ -32,15 +32,15 @@
     z-index: 100;
 }
 
-/* Below the live map's toolbar and centred under it: its two stacked 44 px buttons sit in a 3 px padded, bordered capsule */
+/* Below the live map's toolbar and centred under it: its 44 px buttons sit in a 3 px padded, bordered capsule */
 .bellBelowMapToolbar {
-    top: calc(var(--sp-3) + env(safe-area-inset-top, 0px) + 98px + var(--sp-2));
+    top: calc(var(--sp-3) + env(safe-area-inset-top, 0px) + var(--map-toolbar-height) + var(--sp-2));
     right: calc(var(--sp-3) + 4px);
 }
 
-/* Below the map editor's top bar: its offset and its two rows (buttons, mode switcher) */
+/* Below the map editor's top bar */
 .bellBelowEditBar {
-    top: calc(var(--sp-3) + env(safe-area-inset-top, 0px) + 118px + var(--sp-2));
+    top: calc(var(--sp-3) + env(safe-area-inset-top, 0px) + var(--map-edit-bar-height) + var(--sp-2));
 }
 
 /* Room for the bell: page headers end before it, the dashboard starts below it */
