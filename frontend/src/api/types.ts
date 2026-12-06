@@ -610,6 +610,10 @@ export interface ValetudoCustomizations {
     friendlyName: string;
 }
 
+export type MapCustomizations = {
+    segmentColors: Record<string, string>;
+};
+
 export type CarpetSensorMode = "off" | "avoid" | "lift" | "detach";
 
 export interface CarpetSensorModePayload {

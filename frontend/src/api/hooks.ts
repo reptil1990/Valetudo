@@ -108,6 +108,8 @@ import {
     sendUpdaterConfiguration,
     fetchValetudoCustomizations,
     sendValetudoCustomizations,
+    fetchMapCustomizations,
+    sendMapCustomizations,
     fetchConsumableProperties,
     sendTimerAction,
     fetchPetObstacleAvoidanceControlState,
@@ -194,6 +196,7 @@ import {
     Timer,
     UpdaterConfiguration,
     ValetudoCustomizations,
+    MapCustomizations,
     ValetudoEventInteractionContext,
     ValetudoInformation,
     ValetudoMapAnnotation,
@@ -258,6 +261,7 @@ enum QueryKey {
     Quirks = "quirks",
     RobotProperties = "robot_properties",
     ValetudoCustomizations = "valetudo_customizations",
+    MapCustomizations = "map_customizations",
     CollisionAvoidantNavigation = "collision_avoidant_navigation",
     CarpetSensorMode = "carpet_sensor_mode",
     CarpetSensorModeProperties = "carpet_sensor_mode_properties",
@@ -1596,6 +1600,25 @@ export const useValetudoCustomizationsMutation = () => {
             return sendValetudoCustomizations(configuration).then(fetchValetudoCustomizations);
         },
         onError: useOnSettingsChangeError("Valetudo Customizations")
+    });
+};
+
+export const useMapCustomizationsQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.MapCustomizations],
+        queryFn: fetchMapCustomizations,
+
+        staleTime: Infinity,
+    });
+};
+
+export const useMapCustomizationsMutation = () => {
+    return useValetudoFetchingMutation({
+        queryKey: [QueryKey.MapCustomizations],
+        mutationFn: (customizations: MapCustomizations) => {
+            return sendMapCustomizations(customizations).then(fetchMapCustomizations);
+        },
+        onError: useOnSettingsChangeError("Map customizations")
     });
 };
 

@@ -191,6 +191,24 @@ class ValetudoRouter {
             }
         });
 
+        this.router.get("/config/customizations/map", (req, res) => {
+            res.json({
+                segmentColors: this.config.get("valetudo").customizations.segmentColors
+            });
+        });
+
+        this.router.put("/config/customizations/map", this.validator, (req, res) => {
+            if (ValetudoRouter.IS_VALID_SEGMENT_COLORS(req.body.segmentColors)) {
+                const valetudoConfig = this.config.get("valetudo");
+                valetudoConfig.customizations.segmentColors = req.body.segmentColors;
+                this.config.set("valetudo", valetudoConfig);
+
+                res.sendStatus(200);
+            } else {
+                res.sendStatus(400);
+            }
+        });
+
         this.router.get("/config/customizations", (req, res) => {
             const valetudoConfig = this.config.get("valetudo");
 
@@ -314,9 +332,23 @@ class ValetudoRouter {
             optionalExposedCapabilities: Array.isArray(obj.optionalExposedCapabilities) ? [...new Set(obj.optionalExposedCapabilities)] : []
         };
     }
+
+    static IS_VALID_SEGMENT_COLORS(segmentColors) {
+        return (
+            segmentColors !== null &&
+            typeof segmentColors === "object" &&
+            !Array.isArray(segmentColors) &&
+            Object.keys(segmentColors).length <= MAX_SEGMENT_COLORS &&
+            Object.values(segmentColors).every(color => {
+                return typeof color === "string" && SEGMENT_COLOR_REGEX.test(color);
+            })
+        );
+    }
 }
 
 const DEFAULT_UIS = ["classic", "glass"];
+const MAX_SEGMENT_COLORS = 200;
+const SEGMENT_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 const MAGIC_PRIVACY_STRING = "<redacted>";
 const MQTT_CONFIG_PRIVATE_PATHS = [
     "connection.authentication.credentials.username",

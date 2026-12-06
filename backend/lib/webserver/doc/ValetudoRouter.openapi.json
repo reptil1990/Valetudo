@@ -392,6 +392,49 @@
       }
     }
   },
+  "/api/v2/valetudo/config/customizations/map": {
+    "get": {
+      "tags": [
+        "Valetudo"
+      ],
+      "summary": "Get map customizations",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapCustomizationsDTO"
+              }
+            }
+          }
+        }
+      }
+    },
+    "put": {
+      "tags": [
+        "Valetudo"
+      ],
+      "summary": "Replace map customizations",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/MapCustomizationsDTO"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "$ref": "#/components/responses/200"
+        },
+        "400": {
+          "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  },
   "/api/v2/valetudo/config/duststreaming": {
     "get": {
       "tags": [

@@ -28,6 +28,7 @@ import {
     ManualControlInteraction,
     ManualControlProperties,
     MapAnnotationsProperties,
+    MapCustomizations,
     MapSegmentationActionRequestParameters,
     MapSegmentationProperties,
     MapSegmentEditJoinRequestParameters,
@@ -1178,6 +1179,24 @@ export const sendValetudoCustomizations = async (customizations: ValetudoCustomi
         .then(({status}) => {
             if (status !== 200) {
                 throw new Error("Could not update ValetudoCustomizations");
+            }
+        });
+};
+
+export const fetchMapCustomizations = async (): Promise<MapCustomizations> => {
+    return valetudoAPI
+        .get<MapCustomizations>("/valetudo/config/customizations/map")
+        .then(({data}) => {
+            return data;
+        });
+};
+
+export const sendMapCustomizations = async (customizations: MapCustomizations): Promise<void> => {
+    return valetudoAPI
+        .put("/valetudo/config/customizations/map", customizations)
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not update map customizations");
             }
         });
 };
