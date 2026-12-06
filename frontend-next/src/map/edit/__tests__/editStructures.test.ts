@@ -9,9 +9,14 @@ import RampClientStructure from "@classic/map/structures/client_structures/RampC
 import ThresholdClientStructure from "@classic/map/structures/client_structures/ThresholdClientStructure";
 import VirtualWallClientStructure from "@classic/map/structures/client_structures/VirtualWallClientStructure";
 import type { PointCoordinates } from "@classic/map/utils/types";
+import GlassLineClientStructure from "../../glass/GlassLineClientStructure";
 import {
     annotationsPayload,
     createStructure,
+    glassLinesPayload,
+    glassLineStructures,
+    isStructureOf,
+    payloadKey,
     restrictionsPayload,
     structuresFromMap,
 } from "../editStructures";
@@ -139,5 +144,29 @@ describe("editStructures", () => {
         const line = createStructure("cuttingLine", center) as CuttingLineClientStructure;
         expect(line.type).toBe(CuttingLineClientStructure.TYPE);
         expect([line.x0, line.y0, line.x1, line.y1]).toEqual([85, 85, 115, 115]);
+
+        const glass = createStructure("glassLine", center) as GlassLineClientStructure;
+        expect(glass.type).toBe(GlassLineClientStructure.TYPE);
+        expect([glass.x0, glass.y0, glass.x1, glass.y1, glass.active]).toEqual([85, 85, 115, 115, true]);
+    });
+
+    it("turns saved glass lines into inactive structures and back into whole, non-negative centimetres", () => {
+        const structures = glassLineStructures([{x1: 2350, y1: 1485, x2: 2350, y2: 1700}], toPixel);
+
+        expect(structures.map(s => s.type)).toEqual([GlassLineClientStructure.TYPE]);
+        const line = structures[0] as GlassLineClientStructure;
+        expect([line.x0, line.y0, line.x1, line.y1, line.active]).toEqual([470, 297, 470, 340, false]);
+        expect(isStructureOf("glass", line)).toBe(true);
+        expect(isStructureOf("restrictions", line)).toBe(false);
+
+        expect(glassLinesPayload([
+            line,
+            new GlassLineClientStructure(-3, 10.3, 20.55, 30, false),
+            new VirtualWallClientStructure(0, 0, 1, 1, false),
+        ], toCm)).toEqual([
+            {x1: 2350, y1: 1485, x2: 2350, y2: 1700},
+            {x1: 0, y1: 52, x2: 103, y2: 150},
+        ]);
+        expect(payloadKey("glass", structures, toCm)).toBe(JSON.stringify([{x1: 2350, y1: 1485, x2: 2350, y2: 1700}]));
     });
 });

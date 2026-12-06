@@ -144,12 +144,14 @@ describe("AppShell", () => {
         expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
     });
 
-    // Without edit capabilities the editor shows its heading right away; with them it waits for the map
+    // Every robot can edit its mirror and window lines, so the editor always waits for the map
     it("renders the /map/edit page inside the shell", async () => {
         setUp([]);
+        responses.fetchMap = null;
+        responses.fetchStateAttributes = [];
         renderApp("/map/edit");
 
-        expect(await screen.findByRole("heading", {name: "Edit map", level: 1})).toBeInTheDocument();
+        expect(await screen.findByText("No map data")).toBeInTheDocument();
         expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
     });
 

@@ -1,6 +1,7 @@
 import { RawMapData, RawMapEntityType } from "@api/RawMapData";
 import {
     CombinedVirtualRestrictionsUpdateRequestParameters,
+    GlassLine,
     ValetudoMapAnnotation,
     ValetudoMapAnnotationType,
     ValetudoRestrictedZone,
@@ -16,18 +17,29 @@ import RestrictedZoneClientStructure from "@classic/map/structures/client_struct
 import ThresholdClientStructure from "@classic/map/structures/client_structures/ThresholdClientStructure";
 import VirtualWallClientStructure from "@classic/map/structures/client_structures/VirtualWallClientStructure";
 import type { PointCoordinates } from "@classic/map/utils/types";
+import GlassLineClientStructure from "../glass/GlassLineClientStructure";
 
-export type EditMode = "rooms" | "restrictions" | "annotations";
+export type EditMode = "rooms" | "restrictions" | "annotations" | "glass";
 export type StructureMode = Exclude<EditMode, "rooms">;
-export type StructureKind = "wall" | "noGo" | "noMop" | "threshold" | "curtain" | "ramp" | "cuttingLine";
+export type StructureKind = "wall" | "noGo" | "noMop" | "threshold" | "curtain" | "ramp" | "cuttingLine" | "glassLine";
 export type Converter = (point: PointCoordinates) => PointCoordinates;
 
 const ofType = <T extends ClientStructure>(structures: ClientStructure[], type: string): T[] => {
     return structures.filter(s => s.type === type) as T[];
 };
 
+// The glass lines are not part of the map but of the Valetudo config
+export const glassLineStructures = (lines: GlassLine[], toPixel: Converter): ClientStructure[] => {
+    return lines.map(line => {
+        const p0 = toPixel({x: line.x1, y: line.y1});
+        const p1 = toPixel({x: line.x2, y: line.y2});
+
+        return new GlassLineClientStructure(p0.x, p0.y, p1.x, p1.y, false);
+    });
+};
+
 // Mirrors the classic EditMap: map entities in cm become inactive client structures in pixel space
-export const structuresFromMap = (mode: StructureMode, rawMap: RawMapData, toPixel: Converter): ClientStructure[] => {
+export const structuresFromMap = (mode: Exclude<StructureMode, "glass">, rawMap: RawMapData, toPixel: Converter): ClientStructure[] => {
     const structures: ClientStructure[] = [];
 
     rawMap.entities.forEach(e => {
@@ -75,12 +87,14 @@ export const structuresFromMap = (mode: StructureMode, rawMap: RawMapData, toPix
     return structures;
 };
 
-export const isStructureOf = (mode: StructureMode, structure: ClientStructure): boolean => {
-    const types = mode === "restrictions" ?
-        [VirtualWallClientStructure.TYPE, NoGoAreaClientStructure.TYPE, NoMopAreaClientStructure.TYPE] :
-        [ThresholdClientStructure.TYPE, CurtainClientStructure.TYPE, RampClientStructure.TYPE];
+const MODE_TYPES: Record<StructureMode, string[]> = {
+    restrictions: [VirtualWallClientStructure.TYPE, NoGoAreaClientStructure.TYPE, NoMopAreaClientStructure.TYPE],
+    annotations: [ThresholdClientStructure.TYPE, CurtainClientStructure.TYPE, RampClientStructure.TYPE],
+    glass: [GlassLineClientStructure.TYPE],
+};
 
-    return types.includes(structure.type);
+export const isStructureOf = (mode: StructureMode, structure: ClientStructure): boolean => {
+    return MODE_TYPES[mode].includes(structure.type);
 };
 
 export const restrictionsPayload = (structures: ClientStructure[], toCm: Converter): CombinedVirtualRestrictionsUpdateRequestParameters => {
@@ -139,9 +153,29 @@ export const annotationsPayload = (structures: ClientStructure[], toCm: Converte
     ];
 };
 
+// The config only takes whole, non-negative centimetres
+const GLASS_LINE_MAX_CM = 100000;
+const toConfigCm = (value: number): number => Math.min(GLASS_LINE_MAX_CM, Math.max(0, Math.round(value)));
+
+export const glassLinesPayload = (structures: ClientStructure[], toCm: Converter): GlassLine[] => {
+    return ofType<GlassLineClientStructure>(structures, GlassLineClientStructure.TYPE).map(l => {
+        const p0 = toCm({x: l.x0, y: l.y0});
+        const p1 = toCm({x: l.x1, y: l.y1});
+
+        return {x1: toConfigCm(p0.x), y1: toConfigCm(p0.y), x2: toConfigCm(p1.x), y2: toConfigCm(p1.y)};
+    });
+};
+
 // Equal keys mean the robot would receive the same payload, so nothing needs saving
 export const payloadKey = (mode: StructureMode, structures: ClientStructure[], toCm: Converter): string => {
-    return JSON.stringify(mode === "restrictions" ? restrictionsPayload(structures, toCm) : annotationsPayload(structures, toCm));
+    switch (mode) {
+        case "restrictions":
+            return JSON.stringify(restrictionsPayload(structures, toCm));
+        case "annotations":
+            return JSON.stringify(annotationsPayload(structures, toCm));
+        case "glass":
+            return JSON.stringify(glassLinesPayload(structures, toCm));
+    }
 };
 
 // Sizes and corner order as the classic EditMap places new structures around the viewport centre
@@ -153,6 +187,8 @@ export const createStructure = (kind: StructureKind, center: PointCoordinates): 
             return new VirtualWallClientStructure(x - 15, y - 15, x + 15, y + 15, true);
         case "cuttingLine":
             return new CuttingLineClientStructure(x - 15, y - 15, x + 15, y + 15, true);
+        case "glassLine":
+            return new GlassLineClientStructure(x - 15, y - 15, x + 15, y + 15, true);
         case "noGo":
             return new NoGoAreaClientStructure(x - 15, y - 15, x + 15, y - 15, x + 15, y + 15, x - 15, y + 15, true);
         case "noMop":

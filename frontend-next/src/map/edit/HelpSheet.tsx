@@ -4,12 +4,14 @@ import { VirtualRestrictionEditHelp } from "@classic/map/res/VirtualRestrictionE
 import React from "react";
 import { Sheet } from "../../components";
 import type { EditMode } from "./editStructures";
+import { GlassLinesHelp } from "./GlassLinesHelp";
 import styles from "./HelpSheet.module.css";
 
 const HELP_TEXTS: Record<EditMode, string> = {
     rooms: SegmentEditHelp,
     restrictions: VirtualRestrictionEditHelp,
     annotations: MapAnnotationsHelp,
+    glass: GlassLinesHelp,
 };
 
 interface Block {

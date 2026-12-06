@@ -7,6 +7,7 @@ export const EDIT_MODE_LABELS: Record<EditMode, string> = {
     rooms: "Rooms",
     restrictions: "Restrictions",
     annotations: "Annotations",
+    glass: "Mirrors & windows",
 };
 
 export interface EditModeSwitcherProps {

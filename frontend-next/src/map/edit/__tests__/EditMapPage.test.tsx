@@ -1,6 +1,6 @@
-import { RawMapData, RawMapEntity, RawMapEntityType } from "@api/RawMapData";
+import { RawMapData, RawMapEntity, RawMapEntityType, RawMapLayer, RawMapLayerType } from "@api/RawMapData";
 import { preprocessMap } from "@api/mapUtils";
-import { Capability, ValetudoMapAnnotationType, ValetudoRestrictedZoneType } from "@api/types";
+import { Capability, GlassLine, ValetudoMapAnnotationType, ValetudoRestrictedZoneType } from "@api/types";
 import ClientStructure from "@classic/map/structures/client_structures/ClientStructure";
 import NoGoAreaClientStructure from "@classic/map/structures/client_structures/NoGoAreaClientStructure";
 import VirtualWallClientStructure from "@classic/map/structures/client_structures/VirtualWallClientStructure";
@@ -14,6 +14,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     useCombinedVirtualRestrictionsMutation,
     useCombinedVirtualRestrictionsPropertiesQuery,
+    useGlassLinesMutation,
+    useGlassLinesQuery,
     useJoinSegmentsMutation,
     useMapAnnotationsMutation,
     useMapAnnotationsPropertiesQuery,
@@ -23,19 +25,26 @@ import {
     useRobotStatusQuery,
     useSetSegmentMaterialMutation,
     useSplitSegmentMutation,
+    useUnfilteredMapQuery,
 } from "@api/hooks";
 import fixtureMap from "../../../../../backend/test/lib/robots/dreame/res/map/1c_1096_fullcleanup.json";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
 import { NavigationGuardProvider } from "../../../shell/NavigationGuard";
 import { TabBar } from "../../../shell/TabBar";
 import { stubDOMGeometry } from "../../../test/domGeometry";
+import { mockMatchMedia } from "../../../test/matchMedia";
 import EditMapPage from "../../EditMapPage";
+import GlassLineClientStructure from "../../glass/GlassLineClientStructure";
+import type { GlassPreviewOverlay } from "../../glass/GlassPreviewOverlay";
+import { NOT_CLOSED_TEXT } from "../GlassLineActions";
 
 vi.mock("@api/hooks", async importOriginal => {
     return {
         ...await importOriginal<typeof import("@api/hooks")>(),
         useCombinedVirtualRestrictionsMutation: vi.fn(),
         useCombinedVirtualRestrictionsPropertiesQuery: vi.fn(),
+        useGlassLinesMutation: vi.fn(),
+        useGlassLinesQuery: vi.fn(),
         useJoinSegmentsMutation: vi.fn(),
         useMapAnnotationsMutation: vi.fn(),
         useMapAnnotationsPropertiesQuery: vi.fn(),
@@ -45,6 +54,7 @@ vi.mock("@api/hooks", async importOriginal => {
         useRobotStatusQuery: vi.fn(),
         useSetSegmentMaterialMutation: vi.fn(),
         useSplitSegmentMutation: vi.fn(),
+        useUnfilteredMapQuery: vi.fn(),
     };
 });
 
@@ -56,6 +66,15 @@ class FakeEngine {
     structures: ClientStructure[] = [];
     selected: string[] = [];
     interactionMode = "view";
+    overlay: GlassPreviewOverlay | undefined;
+
+    setOverlay(overlay: GlassPreviewOverlay | undefined): void {
+        this.overlay = overlay;
+    }
+
+    redraw(): void {
+        /* drawing only */
+    }
 
     on(event: string, callback: Listener): () => void {
         const set = this.listeners.get(event) ?? new Set<Listener>();
@@ -128,13 +147,15 @@ class FakeEngine {
 }
 
 const holder = vi.hoisted(() => {
-    return {engine: undefined as unknown};
+    return {engine: undefined as unknown, rawMap: undefined as unknown};
 });
 
 vi.mock("../../InteractiveMap", async () => {
     const {useEffect} = await import("react");
 
-    const FakeInteractiveMap = ({onReady}: { onReady?: (engine: unknown) => void }) => {
+    const FakeInteractiveMap = ({rawMap, onReady}: { rawMap: unknown, onReady?: (engine: unknown) => void }) => {
+        holder.rawMap = rawMap;
+
         useEffect(() => {
             onReady?.(holder.engine);
         }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -178,6 +199,7 @@ const mutations = {
     material: vi.fn(),
     restrictions: vi.fn(),
     annotations: vi.fn(),
+    glass: vi.fn(),
 };
 
 const mockMutation = (hook: unknown, mutate: (variables: unknown) => void): void => {
@@ -192,10 +214,47 @@ const mockMutation = (hook: unknown, mutate: (variables: unknown) => void): void
     }) as never);
 };
 
+// A 40 x 20 px room with the dock and, through a 10 px gap at x = 41, a 20 x 20 px ghost room: 1 m² at 5 cm per pixel
+const glassTestMap = ((): RawMapData => {
+    const layer = (type: RawMapLayerType, segmentId?: string): RawMapLayer => {
+        return {
+            type: type,
+            pixels: [],
+            metaData: {area: 0, segmentId: segmentId},
+            dimensions: {x: {min: 0, max: 0, mid: 0, avg: 0}, y: {min: 0, max: 0, mid: 0, avg: 0}, pixelCount: 0},
+        };
+    };
+    const wall = layer(RawMapLayerType.Wall);
+    const room = layer(RawMapLayerType.Segment, "1");
+    const ghost = layer(RawMapLayerType.Segment, "2");
+
+    for (let y = 0; y <= 21; y++) {
+        for (let x = 0; x <= 62; x++) {
+            const border = x === 0 || x === 62 || y === 0 || y === 21;
+            const divider = x === 41 && (y < 5 || y > 14);
+            const target = border || divider ? wall : (x <= 41 ? room : ghost);
+
+            target.pixels.push(x, y);
+        }
+    }
+
+    return {
+        metaData: {version: 2, nonce: "glass"},
+        size: {x: 1000, y: 1000},
+        pixelSize: 5,
+        layers: [wall, room, ghost],
+        entities: [entity(RawMapEntityType.ChargerLocation, [100, 50])],
+    };
+})();
+
+const CLOSING_LINE: GlassLine = {x1: 205, y1: 20, x2: 205, y2: 75};
+const SHORT_LINE: GlassLine = {x1: 205, y1: 20, x2: 205, y2: 40};
+
 interface Fixture {
     capabilities?: Capability[];
     status?: string;
     map?: RawMapData;
+    glassLines?: GlassLine[];
 }
 
 const renderPage = (fixture: Fixture = {}): FakeEngine => {
@@ -217,6 +276,15 @@ const renderPage = (fixture: Fixture = {}): FakeEngine => {
     mockMutation(useSetSegmentMaterialMutation, mutations.material);
     mockMutation(useCombinedVirtualRestrictionsMutation, mutations.restrictions);
     mockMutation(useMapAnnotationsMutation, mutations.annotations);
+    vi.mocked(useGlassLinesQuery).mockReturnValue(queryResult(fixture.glassLines ?? []));
+    vi.mocked(useUnfilteredMapQuery).mockReturnValue(queryResult(glassTestMap));
+    vi.mocked(useGlassLinesMutation).mockReturnValue({
+        mutate: (lines: GlassLine[], options?: { onSuccess?: () => void }) => {
+            mutations.glass(lines);
+            options?.onSuccess?.();
+        },
+        isPending: false,
+    } as never);
 
     const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
     queryClient.setQueryData(["capabilities"], fixture.capabilities ?? ALL_EDIT_CAPABILITIES);
@@ -271,18 +339,19 @@ describe("EditMapPage", () => {
         expect(switcher.queryByRole("button", {name: "Annotations"})).not.toBeInTheDocument();
     });
 
-    it("explains that a robot without edit capabilities cannot edit its map", () => {
-        renderPage({capabilities: [Capability.MapSegmentation]});
+    it("offers mirrors and windows on a robot without any edit capability, even while it is not docked", () => {
+        const engine = renderPage({capabilities: [Capability.MapSegmentation], status: "cleaning"});
 
-        expect(screen.getByRole("heading", {name: "Edit map", level: 1})).toBeInTheDocument();
-        expect(screen.getByText("This robot does not support map editing.")).toBeInTheDocument();
-        expect(screen.queryByRole("toolbar", {name: "Edit actions"})).not.toBeInTheDocument();
+        expect(screen.getByRole("heading", {name: "Mirrors & windows", level: 1})).toBeInTheDocument();
+        expect(screen.queryByRole("group", {name: "Edit mode"})).not.toBeInTheDocument();
+        expect(within(actionBar()).getByRole("button", {name: "Add line"})).toBeEnabled();
+        expect(engine.interactionMode).toBe("structures");
     });
 
-    it("shows all three modes when everything is supported", () => {
+    it("shows all four modes when everything is supported", () => {
         renderPage();
 
-        expect(within(modeSwitcher()).getAllByRole("button").map(b => b.textContent)).toEqual(["Rooms", "Restrictions", "Annotations"]);
+        expect(within(modeSwitcher()).getAllByRole("button").map(b => b.textContent)).toEqual(["Rooms", "Restrictions", "Annotations", "Mirrors & windows"]);
     });
 
     it("enables Join only with exactly two selected rooms and sends them in selection order", async () => {
@@ -529,5 +598,122 @@ describe("EditMapPage", () => {
         await user.click(screen.getByRole("button", {name: "Back"}));
 
         expect(screen.getByText("More page")).toBeInTheDocument();
+    });
+
+    describe("mirrors and windows", () => {
+        const openGlassMode = async (fixture: Fixture = {}): Promise<{ engine: FakeEngine, user: ReturnType<typeof userEvent.setup> }> => {
+            const user = userEvent.setup();
+            const engine = renderPage(fixture);
+            await user.click(within(modeSwitcher()).getByRole("button", {name: "Mirrors & windows"}));
+
+            return {engine: engine, user: user};
+        };
+        const status = (): HTMLElement => within(actionBar()).getByRole("status");
+        const moveTo = (engine: FakeEngine, structure: GlassLineClientStructure, line: GlassLine): void => {
+            structure.x0 = line.x1 / 5;
+            structure.y0 = line.y1 / 5;
+            structure.x1 = line.x2 / 5;
+            structure.y1 = line.y2 / 5;
+            act(() => {
+                engine.emit("change");
+            });
+        };
+
+        beforeEach(() => {
+            mockMatchMedia();
+        });
+
+        it("shows the saved lines on the unfiltered map with the removed area, without playing the preview", async () => {
+            const {engine} = await openGlassMode({glassLines: [CLOSING_LINE]});
+
+            expect(holder.rawMap).toBe(glassTestMap);
+            expect(engine.structures.map(s => s.type)).toEqual([GlassLineClientStructure.TYPE]);
+            const line = engine.structures[0] as GlassLineClientStructure;
+            expect([line.x0, line.y0, line.x1, line.y1]).toEqual([41, 4, 41, 15]);
+            expect(status()).toHaveTextContent("1.0 m² of 3.0 m² lie behind the line and are removed from the map.");
+            expect(engine.overlay?.frameAt(performance.now()).phase).toBe("done");
+            expect(within(actionBar()).getByRole("button", {name: "Save"})).toBeDisabled();
+        });
+
+        it("plays the preview after a line was drawn and says when it does not close the opening", async () => {
+            const {engine, user} = await openGlassMode();
+            expect(status()).toHaveTextContent("Add a line on every mirror, window or glass door.");
+            expect(engine.overlay).toBeUndefined();
+
+            await user.click(within(actionBar()).getByRole("button", {name: "Add line"}));
+            const line = engine.structures[0] as GlassLineClientStructure;
+            moveTo(engine, line, SHORT_LINE);
+
+            expect(status()).toHaveTextContent(NOT_CLOSED_TEXT);
+            expect(engine.overlay?.frameAt(performance.now()).phase).toBe("flood");
+
+            moveTo(engine, line, CLOSING_LINE);
+            expect(status()).toHaveTextContent("1.0 m² of 3.0 m² lie behind the line and are removed from the map.");
+            expect(engine.overlay?.frameAt(performance.now()).phase).toBe("flood");
+        });
+
+        it("also plays the preview when a line is moved back to where it was saved", async () => {
+            const {engine} = await openGlassMode({glassLines: [CLOSING_LINE]});
+            const line = engine.structures[0] as GlassLineClientStructure;
+
+            moveTo(engine, line, SHORT_LINE);
+            moveTo(engine, line, CLOSING_LINE);
+
+            expect(within(actionBar()).getByRole("button", {name: "Save"})).toBeDisabled();
+            expect(engine.overlay?.frameAt(performance.now()).phase).toBe("flood");
+        });
+
+        it("jumps to the end of the preview when the user prefers reduced motion", async () => {
+            mockMatchMedia({"(prefers-reduced-motion: reduce)": true});
+            const {engine, user} = await openGlassMode();
+
+            await user.click(within(actionBar()).getByRole("button", {name: "Add line"}));
+            moveTo(engine, engine.structures[0] as GlassLineClientStructure, CLOSING_LINE);
+
+            expect(engine.overlay?.frameAt(performance.now()).phase).toBe("done");
+        });
+
+        it("saves all lines in whole centimetres", async () => {
+            const {engine, user} = await openGlassMode({glassLines: [CLOSING_LINE]});
+            const save = within(actionBar()).getByRole("button", {name: "Save"});
+
+            await user.click(within(actionBar()).getByRole("button", {name: "Add line"}));
+            moveTo(engine, engine.structures[1] as GlassLineClientStructure, SHORT_LINE);
+            expect(save).toBeEnabled();
+            await user.click(save);
+
+            expect(mutations.glass).toHaveBeenCalledWith([CLOSING_LINE, SHORT_LINE]);
+            expect(save).toBeDisabled();
+        });
+
+        it("deletes a line and saves the empty list", async () => {
+            const {engine, user} = await openGlassMode({glassLines: [CLOSING_LINE]});
+
+            act(() => {
+                engine.removeClientStructure(engine.structures[0]);
+            });
+            expect(engine.overlay).toBeUndefined();
+            await user.click(within(actionBar()).getByRole("button", {name: "Save"}));
+
+            expect(mutations.glass).toHaveBeenCalledWith([]);
+        });
+
+        it("asks before leaving with unsaved lines", async () => {
+            const {user} = await openGlassMode();
+            await user.click(within(actionBar()).getByRole("button", {name: "Add line"}));
+
+            await user.click(screen.getByRole("button", {name: "Back"}));
+
+            expect(screen.getByRole("dialog", {name: "Unsaved changes"})).toBeInTheDocument();
+        });
+
+        it("shows the regular map again in the other modes", async () => {
+            const {engine, user} = await openGlassMode({glassLines: [CLOSING_LINE]});
+
+            await user.click(within(modeSwitcher()).getByRole("button", {name: "Restrictions"}));
+
+            expect(holder.rawMap).toBe(mapWithRestrictions);
+            expect(engine.overlay).toBeUndefined();
+        });
     });
 });

@@ -1,4 +1,4 @@
-import { useRobotMapQuery, useRobotStatusQuery } from "@api/hooks";
+import { useGlassLinesQuery, useRobotMapQuery, useRobotStatusQuery } from "@api/hooks";
 import { RawMapData, RawMapEntityType, RawMapLayerType } from "@api/RawMapData";
 import { Capability, MapSegmentMaterial } from "@api/types";
 import CuttingLineClientStructure from "@classic/map/structures/client_structures/CuttingLineClientStructure";
@@ -6,20 +6,22 @@ import type { PointCoordinates } from "@classic/map/utils/types";
 import { useSnackbar } from "notistack";
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { PageHeader, Tile } from "../components";
-import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
+import { Tile } from "../components";
+import { useCapabilitiesStatus, useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
 import { useNavigationGuard } from "../shell/NavigationGuard";
 import { AnnotationActions } from "./edit/AnnotationActions";
 import { EDIT_MODE_LABELS, EditModeSwitcher } from "./edit/EditModeSwitcher";
 import {
     createStructure,
     EditMode,
+    glassLineStructures,
     isStructureOf,
     payloadKey,
     StructureKind,
     StructureMode,
     structuresFromMap,
 } from "./edit/editStructures";
+import { GlassLineActions } from "./edit/GlassLineActions";
 import { HelpSheet } from "./edit/HelpSheet";
 import { RestrictionActions } from "./edit/RestrictionActions";
 import { SegmentEditActions, SegmentInfo } from "./edit/SegmentEditActions";
@@ -37,6 +39,8 @@ const MODE_CONTENT: Record<EditMode, MapContent> = {
     rooms: {entityFilter: classicEntities, pathOpacity: 0},
     restrictions: {entityFilter: classicEntities, segmentLabels: false, pathOpacity: 0.5},
     annotations: {entityFilter: classicEntities, pathOpacity: 0},
+    // The dock is where the preview's flood starts
+    glass: {entityFilter: classicEntities, segmentLabels: false, pathOpacity: 0},
 };
 
 const segmentInfo = (rawMap: RawMapData): Record<string, SegmentInfo> => {
@@ -96,6 +100,10 @@ const Editor = ({rawMap, docked, modes, canEditSegments, canRename, canSetMateri
     const [baseline, setBaseline] = React.useState<Baseline>({mode: "rooms", key: ""});
     const [pendingAction, setPendingAction] = React.useState<(() => void) | null>(null);
     const [helpOpen, setHelpOpen] = React.useState(false);
+    const [unfilteredMap, setUnfilteredMap] = React.useState<RawMapData | undefined>(undefined);
+    const [loadCount, bumpLoadCount] = React.useReducer((n: number) => n + 1, 0);
+    const {data: glassLines, status: glassLinesState, refetch: refetchGlassLines} = useGlassLinesQuery();
+    const savedGlassLines = mode === "glass" ? glassLines : undefined;
 
     const rawMapRef = React.useRef(rawMap);
     const reloadOnMapUpdate = React.useRef(false);
@@ -128,13 +136,18 @@ const Editor = ({rawMap, docked, modes, canEditSegments, canRename, canSetMateri
         }
 
         engine.clearClientStructures();
-        if (mode !== "rooms") {
-            structuresFromMap(mode, map, p => engine.convertCMCoordinatesToPixelSpace(p)).forEach(s => {
-                engine.addClientStructure(s);
-            });
-            setBaseline({mode: mode, key: payloadKey(mode, engine.getClientStructures(), p => engine.convertPixelCoordinatesToCMSpace(p))});
+        bumpLoadCount();
+        if (mode === "rooms" || (mode === "glass" && savedGlassLines === undefined)) {
+            return;
         }
-    }, [engine, mode]);
+
+        const toPixel = (p: PointCoordinates): PointCoordinates => engine.convertCMCoordinatesToPixelSpace(p);
+        const loaded = mode === "glass" ? glassLineStructures(savedGlassLines!, toPixel) : structuresFromMap(mode, map, toPixel);
+        loaded.forEach(s => {
+            engine.addClientStructure(s);
+        });
+        setBaseline({mode: mode, key: payloadKey(mode, engine.getClientStructures(), p => engine.convertPixelCoordinatesToCMSpace(p))});
+    }, [engine, mode, savedGlassLines]);
 
     React.useEffect(() => {
         reloadOnMapUpdate.current = false;
@@ -153,9 +166,10 @@ const Editor = ({rawMap, docked, modes, canEditSegments, canRename, canSetMateri
         engine?.setMapContent(MODE_CONTENT[mode]);
     }, [engine, mode]);
 
+    // The glass lines only change what Valetudo shows, so the robot need not be docked for them
     React.useEffect(() => {
-        engine?.setInteractionMode(docked ? "structures" : "view");
-    }, [engine, docked]);
+        engine?.setInteractionMode(docked || mode === "glass" ? "structures" : "view");
+    }, [engine, docked, mode]);
 
     React.useEffect(() => {
         engine?.setSelectedSegments(selectedIds, false);
@@ -244,7 +258,11 @@ const Editor = ({rawMap, docked, modes, canEditSegments, canRename, canSetMateri
 
     return (
         <div className={styles.page}>
-            <InteractiveMap rawMap={rawMap} onReady={setEngine} className={styles.map}/>
+            <InteractiveMap
+                rawMap={mode === "glass" && unfilteredMap !== undefined ? unfilteredMap : rawMap}
+                onReady={setEngine}
+                className={styles.map}
+            />
 
             <div className={styles.topBar}>
                 <button
@@ -307,6 +325,18 @@ const Editor = ({rawMap, docked, modes, canEditSegments, canRename, canSetMateri
                 )}
                 {mode === "restrictions" && <RestrictionActions {...structureProps}/>}
                 {mode === "annotations" && <AnnotationActions {...structureProps}/>}
+                {mode === "glass" && (
+                    <GlassLineActions
+                        {...structureProps}
+                        engine={engine}
+                        linesState={glassLinesState}
+                        loadCount={loadCount}
+                        onRetryLines={() => {
+                            void refetchGlassLines();
+                        }}
+                        onUnfilteredMap={setUnfilteredMap}
+                    />
+                )}
             </div>
 
             <UnsavedChangesSheet
@@ -334,6 +364,7 @@ const Editor = ({rawMap, docked, modes, canEditSegments, canRename, canSetMateri
 const EditMapPage = (): React.ReactElement => {
     const {data: rawMap, isPending: mapPending, isError: mapError, refetch: refetchMap} = useRobotMapQuery();
     const {data: status, isPending: statusPending} = useRobotStatusQuery();
+    const {status: capabilitiesState} = useCapabilitiesStatus();
     const [
         segmentEditSupported,
         segmentRenameSupported,
@@ -358,15 +389,8 @@ const EditMapPage = (): React.ReactElement => {
     if (annotationsSupported) {
         modes.push("annotations");
     }
-
-    if (modes.length === 0) {
-        return (
-            <div className={styles.statusPage}>
-                <PageHeader title="Edit map" back/>
-                <Tile className={styles.statusTile}>This robot does not support map editing.</Tile>
-            </div>
-        );
-    }
+    // Needs no capability: the lines only filter the map that Valetudo shows
+    modes.push("glass");
 
     let content: React.ReactNode;
     if (mapError) {
@@ -380,7 +404,7 @@ const EditMapPage = (): React.ReactElement => {
                 }}
             />
         );
-    } else if ((rawMap === undefined && mapPending) || (status === undefined && statusPending)) {
+    } else if ((rawMap === undefined && mapPending) || (status === undefined && statusPending) || capabilitiesState === "pending") {
         content = <Tile title="Map" state="loading" className={styles.statusTile}/>;
     } else if (!rawMap) {
         content = <Tile title="Map" className={styles.statusTile}>No map data</Tile>;

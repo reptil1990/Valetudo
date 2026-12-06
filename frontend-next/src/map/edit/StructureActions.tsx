@@ -20,6 +20,8 @@ interface StructureActionsProps extends StructureEditingProps {
     addButtons: Array<{ kind: StructureKind, label: string }>;
     saving: boolean;
     onSave: () => void;
+    /** Shown above the buttons */
+    status?: React.ReactNode;
 }
 
 // The part the classic VirtualRestrictionActions and MapAnnotationActions have in common
@@ -36,6 +38,7 @@ export const StructureActions = ({
     onClear,
     onRefresh,
     onSave,
+    status,
 }: StructureActionsProps): React.ReactElement => {
     if (propertiesState === "error") {
         return (
@@ -64,6 +67,7 @@ export const StructureActions = ({
 
     return (
         <div className={styles.actions}>
+            {status}
             <div className={styles.buttons}>
                 {addButtons.map(button => (
                     <CapsuleButton

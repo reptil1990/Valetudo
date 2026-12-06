@@ -120,7 +120,7 @@
 
     .switcher {
         flex: none;
-        width: 340px;
+        min-width: 340px;
         order: 1;
     }
 

@@ -275,4 +275,52 @@ describe("MapEngine", () => {
 
         engine.destroy();
     });
+
+    it("draws an overlay over the map layers and below the client structures, and redraws on request", async () => {
+        const frames: FrameRequestCallback[] = [];
+        vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => {
+            frames.push(callback);
+
+            return frames.length;
+        });
+        const flush = (): void => {
+            frames.splice(0).forEach(callback => {
+                callback(0);
+            });
+        };
+        const order: string[] = [];
+        const ctx = {
+            clearRect: vi.fn(),
+            drawImage: () => order.push("layers"),
+            save: vi.fn(),
+            restore: vi.fn(),
+        };
+        vi.spyOn(FakeContextWrapper.prototype, "getContext").mockReturnValue(ctx);
+
+        const engine = createEngine();
+        engine.setMapContent({entityFilter: () => false, segmentLabels: false, pathOpacity: 0});
+        engine.setMap(map);
+        const zone = new ZoneClientStructure(10, 10, 20, 20, true);
+        vi.spyOn(zone, "draw").mockImplementation(() => {
+            order.push("structure");
+        });
+        engine.addClientStructure(zone);
+        const overlay = {draw: vi.fn(() => order.push("overlay"))};
+        engine.setOverlay(overlay);
+        await settle();
+        flush();
+
+        expect(order).toEqual(["layers", "overlay", "structure"]);
+        expect(overlay.draw).toHaveBeenCalledWith(ctx);
+
+        engine.redraw();
+        flush();
+        expect(overlay.draw).toHaveBeenCalledTimes(2);
+
+        engine.setOverlay(undefined);
+        flush();
+        expect(overlay.draw).toHaveBeenCalledTimes(2);
+
+        engine.destroy();
+    });
 });

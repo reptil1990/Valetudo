@@ -45,6 +45,11 @@ export interface MapContent {
     coveragePathWidth?: number;
 }
 
+/** Drawn over the map layers in map pixel space, below structures and markers */
+export interface MapOverlay {
+    draw(ctx: CanvasRenderingContext2D): void;
+}
+
 export interface MapEngineOptions {
     /** Without interaction the map ignores input and always fits itself to its canvas. Default: true */
     interactive?: boolean;
@@ -91,6 +96,7 @@ export class MapEngine {
     private segmentColors: SegmentColorOverrides = {};
     private interactionMode: InteractionMode = "view";
     private content: MapContent = {};
+    private overlay: MapOverlay | undefined;
 
     // Updates are serialized because the layer canvas is cleared synchronously and refilled by the worker later
     private updateChain: Promise<void> = Promise.resolve();
@@ -188,6 +194,16 @@ export class MapEngine {
     setMapContent(content: MapContent): void {
         this.content = {...content};
         this.scheduleUpdate();
+    }
+
+    setOverlay(overlay: MapOverlay | undefined): void {
+        this.overlay = overlay;
+        this.requestDraw();
+    }
+
+    /** For overlays that animate */
+    redraw(): void {
+        this.requestDraw();
     }
 
     setInteractionMode(mode: InteractionMode): void {
@@ -487,6 +503,11 @@ export class MapEngine {
         this.drawables.forEach(d => {
             ctx.drawImage(d, 0, 0);
         });
+        if (this.overlay !== undefined) {
+            ctx.save();
+            this.overlay.draw(ctx);
+            ctx.restore();
+        }
         ctx.imageSmoothingEnabled = true;
 
         // Structures and markers are drawn in screen space so that they keep their size at every zoom level

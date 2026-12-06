@@ -1,11 +1,23 @@
-/* Tighter segments so "Restrictions" and "Annotations" fit side by side on a 320px phone */
+/* Tight, wrapping segments so that four modes fit side by side on a 320px phone */
 .switcher > button {
-    padding: 0 var(--sp-2);
+    padding: 0 var(--sp-1);
     font-size: 13px;
+    line-height: 1.15;
+    white-space: normal;
+    text-overflow: clip;
 }
 
 @media (min-width: 400px) {
     .switcher > button {
         font-size: 14px;
+    }
+}
+
+/* Desktop: one line per mode; the bar grows with the labels */
+@media (min-width: 750px) {
+    .switcher > button {
+        flex: 1 0 auto;
+        padding: 0 var(--sp-3);
+        white-space: nowrap;
     }
 }
