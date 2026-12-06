@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   build:
+    # GitHub Pages is only set up in the upstream repository; in a fork this would fail
+    if: github.repository == 'Hypfer/Valetudo'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
