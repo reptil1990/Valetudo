@@ -6,6 +6,7 @@ import { Toast } from "./components";
 import { AppRoutes } from "./routes";
 import { CapabilitiesProvider } from "./shell/CapabilitiesProvider";
 import { ErrorBoundary } from "./shell/ErrorBoundary";
+import { ProvisioningGate } from "./shell/ProvisioningGate";
 import { ThemeProvider } from "./shell/ThemeProvider";
 
 const defaultQueryClient = new QueryClient();
@@ -31,7 +32,9 @@ const App = ({queryClient = defaultQueryClient}: { queryClient?: QueryClient }):
                     <ThemeProvider>
                         <CapabilitiesProvider>
                             <HashRouter>
-                                <AppRoutes/>
+                                <ProvisioningGate>
+                                    <AppRoutes/>
+                                </ProvisioningGate>
                             </HashRouter>
                         </CapabilitiesProvider>
                     </ThemeProvider>

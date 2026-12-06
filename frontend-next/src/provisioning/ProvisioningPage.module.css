@@ -3,6 +3,120 @@
     padding: var(--sp-4) var(--sp-3) var(--sp-6);
 }
 
+.intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-3);
+    text-align: center;
+}
+
+.logoHeading {
+    width: min(100%, 360px);
+    line-height: 0;
+}
+
+.logo {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.error {
+    color: var(--danger);
+}
+
+.muted {
+    color: var(--text-muted);
+}
+
+.scan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.networks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.networks li + li {
+    border-top: 1px solid rgba(128, 134, 148, 0.25);
+}
+
+.network,
+.more {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: var(--sp-2);
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.network:hover,
+.more:hover {
+    background: var(--control-fill);
+}
+
+.more {
+    justify-content: center;
+    font-weight: 600;
+}
+
+.ssid {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.signal {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.network svg {
+    flex-shrink: 0;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+}
+
+.apply {
+    align-self: flex-end;
+}
+
+.applied {
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.appliedText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+}
+
+.appliedTitle {
+    font-size: 19px;
+    font-weight: 700;
+}
+
 @media (min-width: 750px) {
     .screen {
         padding: var(--sp-6) var(--sp-5);
