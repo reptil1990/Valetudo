@@ -11,6 +11,13 @@
     letter-spacing: -0.5px;
 }
 
+/* As tall as the PageHeader on desktop */
+@media (min-width: 750px) {
+    .heading {
+        line-height: 44px;
+    }
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));

@@ -1,6 +1,6 @@
 import { useRobotInformationQuery, useRobotPropertiesQuery, useValetudoInformationQuery, useValetudoVersionQuery } from "@api/hooks";
 import React from "react";
-import { KeyValueList, KeyValueListItem, PageHeader, Skeleton } from "../components";
+import { KeyValueList, KeyValueListItem, PageHeader, Skeleton, useMasonryGrid } from "../components";
 import { OptionGroup } from "../robot/options/OptionGroup";
 import optionStyles from "../robot/options/options.module.css";
 import { HostInfoTile } from "./system/HostInfoTile";
@@ -33,6 +33,7 @@ const InfoTile = ({title, loading, empty, emptyText, items}: InfoTileProps): Rea
 };
 
 const SystemInformationPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {data: robotInformation, isPending: robotInformationPending} = useRobotInformationQuery();
     const {data: robotProperties, isPending: robotPropertiesPending} = useRobotPropertiesQuery();
     const {data: version, isPending: versionPending} = useValetudoVersionQuery();
@@ -41,7 +42,7 @@ const SystemInformationPage = (): React.ReactElement => {
     return (
         <div className={optionStyles.page}>
             <PageHeader title="System information" back/>
-            <div className={optionStyles.grid}>
+            <div ref={gridRef} className={optionStyles.grid}>
                 <InfoTile
                     title="Robot"
                     loading={robotInformationPending || robotPropertiesPending}

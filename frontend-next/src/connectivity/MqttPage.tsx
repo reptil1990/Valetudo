@@ -5,7 +5,7 @@ import {
     useMQTTStatusQuery,
 } from "@api/hooks";
 import React from "react";
-import { InfoBox, PageHeader, Skeleton } from "../components";
+import { InfoBox, PageHeader, Skeleton, useMasonryGrid } from "../components";
 import styles from "./connectivity.module.css";
 import { SaveBar } from "./form/SaveBar";
 import { useSettingsForm } from "./form/useSettingsForm";
@@ -16,6 +16,7 @@ import { RefreshButton } from "./RefreshButton";
 import { Section } from "./Section";
 
 const MqttPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {data: storedConfig, isPending: configPending, isError: configError} = useMQTTConfigurationQuery();
     const {data: properties, isPending: propertiesPending, isError: propertiesError} = useMQTTPropertiesQuery();
     const {data: status, isPending: statusPending, isError: statusError, isFetching: statusFetching, refetch: refetchStatus} = useMQTTStatusQuery();
@@ -61,7 +62,7 @@ const MqttPage = (): React.ReactElement => {
                 back
                 actions={<RefreshButton fetching={statusFetching} onRefresh={refetchStatus}/>}
             />
-            <div className={styles.grid}>
+            <div ref={gridRef} className={styles.grid}>
                 <MqttStatusSection status={status} pending={statusPending} error={statusError}/>
                 {body}
             </div>

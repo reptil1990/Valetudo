@@ -90,6 +90,13 @@
     flex-shrink: 0;
 }
 
+/* Centred under the centred intro instead of starting at the left edge of a wide window */
+.cards {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
 .form {
     display: flex;
     flex-direction: column;

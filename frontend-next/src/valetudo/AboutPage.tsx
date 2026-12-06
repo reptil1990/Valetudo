@@ -2,7 +2,7 @@ import { useValetudoVersionQuery } from "@api/hooks";
 import logoUrl from "@classic/assets/icons/valetudo_logo_with_name.svg";
 import { AboutText } from "@classic/valetudo/res/AboutText";
 import React from "react";
-import { InfoBox, KeyValueList, PageHeader, Skeleton } from "../components";
+import { InfoBox, KeyValueList, PageHeader, Skeleton, useMasonryGrid } from "../components";
 import { OptionGroup } from "../robot/options/OptionGroup";
 import optionStyles from "../robot/options/options.module.css";
 import styles from "./about/About.module.css";
@@ -24,10 +24,11 @@ const VersionTile = (): React.ReactElement => {
 };
 
 const AboutPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     return (
         <div className={optionStyles.page}>
             <PageHeader title="About Valetudo" back/>
-            <div className={optionStyles.grid}>
+            <div ref={gridRef} className={optionStyles.grid}>
                 <div className={styles.intro}>
                     <div className={styles.logoTile}>
                         <img src={logoUrl} alt="Valetudo" className={styles.logo}/>

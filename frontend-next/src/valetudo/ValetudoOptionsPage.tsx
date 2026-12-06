@@ -1,6 +1,6 @@
 import { Capability } from "@api/types";
 import React from "react";
-import { PageHeader, SegmentedControl, SegmentedControlOption } from "../components";
+import { PageHeader, SegmentedControl, SegmentedControlOption, useMasonryGrid } from "../components";
 import { OptionGroup } from "../robot/options/OptionGroup";
 import optionStyles from "../robot/options/options.module.css";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
@@ -15,13 +15,14 @@ const themeOptions: SegmentedControlOption<ThemeSetting>[] = [
 ];
 
 const ValetudoOptionsPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const [duststreamingSupported] = useCapabilitiesSupported(Capability.Duststreaming);
     const {setting, setSetting} = useTheme();
 
     return (
         <div className={optionStyles.page}>
             <PageHeader title="Valetudo options" subtitle="Tunables and actions provided by Valetudo" back/>
-            <div className={optionStyles.grid}>
+            <div ref={gridRef} className={optionStyles.grid}>
                 <OptionGroup title="Configuration">
                     <RestoreDefaultsRow/>
                 </OptionGroup>

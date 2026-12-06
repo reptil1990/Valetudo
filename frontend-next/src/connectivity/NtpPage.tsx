@@ -2,7 +2,7 @@ import { useNTPClientConfigurationMutation, useNTPClientConfigurationQuery, useN
 import { NTPClientConfiguration } from "@api/types";
 import { extractHostFromUrl } from "@classic/utils";
 import React from "react";
-import { InfoBox, PageHeader, Skeleton } from "../components";
+import { InfoBox, PageHeader, Skeleton, useMasonryGrid } from "../components";
 import styles from "./connectivity.module.css";
 import { Field } from "./form/Field";
 import { numberToInput } from "./form/formUtils";
@@ -101,6 +101,7 @@ const NtpConfigSection = ({config, stored, onChange}: {
 };
 
 const NtpPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {data: storedConfig, isPending, isError} = useNTPClientConfigurationQuery();
     const {isFetching: statusFetching, refetch: refetchStatus} = useNTPClientStatusQuery();
     const {mutate: updateConfig, isPending: updating} = useNTPClientConfigurationMutation();
@@ -123,7 +124,7 @@ const NtpPage = (): React.ReactElement => {
                 back
                 actions={<RefreshButton fetching={statusFetching} onRefresh={refetchStatus}/>}
             />
-            <div className={styles.grid}>
+            <div ref={gridRef} className={styles.grid}>
                 <NtpStatusSection/>
                 {body}
                 <InfoBox variant="info">

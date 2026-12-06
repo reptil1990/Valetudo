@@ -2,13 +2,14 @@ import { useQuirksQuery } from "@api/hooks";
 import { Capability } from "@api/types";
 import { QuirksHelp } from "@classic/robot/capabilities/res/QuirksHelp";
 import React from "react";
-import { CapsuleButton, PageHeader } from "../../components";
+import { CapsuleButton, PageHeader, useMasonryGrid } from "../../components";
 import { useCapabilitiesSupported } from "../../shell/CapabilitiesProvider";
 import { HelpButton } from "./HelpButton";
 import styles from "./options.module.css";
 import { QuirkRow } from "./QuirkRow";
 
 const QuirksList = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {data: quirks, isError, isPending, isFetching, refetch} = useQuirksQuery();
 
     const sorted = React.useMemo(() => {
@@ -22,7 +23,7 @@ const QuirksList = (): React.ReactElement => {
         content = <p>No quirks. You might want to reload</p>;
     } else if (sorted.length > 0) {
         content = (
-            <div className={styles.grid}>
+            <div ref={gridRef} className={styles.grid}>
                 {sorted.map(quirk => (
                     <div key={quirk.id} className={styles.group}>
                         <QuirkRow quirk={quirk}/>

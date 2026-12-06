@@ -1,7 +1,7 @@
 import { useUpdaterStateQuery } from "@api/hooks";
 import { UpdaterHelp } from "@classic/valetudo/res/UpdaterHelp";
 import React from "react";
-import { CapsuleButton, PageHeader, Skeleton } from "../components";
+import { CapsuleButton, PageHeader, Skeleton, useMasonryGrid } from "../components";
 import { HelpButton } from "../robot/options/HelpButton";
 import { OptionGroup } from "../robot/options/OptionGroup";
 import optionStyles from "../robot/options/options.module.css";
@@ -10,6 +10,7 @@ import styles from "./updater/Updater.module.css";
 import { UpdaterStatus } from "./updater/UpdaterStatus";
 
 const UpdaterPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {data: state, isPending, isFetching, isError, refetch} = useUpdaterStateQuery();
 
     let status: React.ReactNode;
@@ -50,7 +51,7 @@ const UpdaterPage = (): React.ReactElement => {
                     </>
                 }
             />
-            <div className={optionStyles.grid}>
+            <div ref={gridRef} className={optionStyles.grid}>
                 <OptionGroup title="Status" busy={isPending}>
                     {status}
                 </OptionGroup>

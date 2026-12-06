@@ -3,7 +3,7 @@ import { Capability } from "@api/types";
 import { MapManagementHelp } from "@classic/options/res/MapManagementHelp";
 import { MapUtilitiesHelp } from "@classic/options/res/MapUtilitiesHelp";
 import React from "react";
-import { PageHeader } from "../components";
+import { PageHeader, useMasonryGrid } from "../components";
 import { OptionGroup } from "../robot/options/OptionGroup";
 import { LinkRow } from "../robot/options/rows";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
@@ -19,6 +19,7 @@ const joinList = (parts: string[]): string => {
 
 // Gating mirrors the classic frontend/src/options/MapManagement.tsx
 const MapOptionsPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const [
         persistentMapControl,
         mappingPass,
@@ -60,7 +61,7 @@ const MapOptionsPage = (): React.ReactElement => {
     return (
         <div className={styles.page}>
             <PageHeader title="Map options" back/>
-            <div className={styles.grid}>
+            <div ref={gridRef} className={styles.grid}>
                 <PendingMapChangeTile/>
                 {showRobotManaged && (
                     <OptionGroup title="Robot-managed Map Features" actions={<HelpButton text={MapManagementHelp}/>}>

@@ -1,5 +1,5 @@
 import React from "react";
-import { PageHeader } from "../../components";
+import { PageHeader, useMasonryGrid } from "../../components";
 import { useCapabilitiesSupported } from "../../shell/CapabilitiesProvider";
 import { OptionGroup } from "./OptionGroup";
 import styles from "./options.module.css";
@@ -7,6 +7,7 @@ import { robotOptionCapabilities, robotOptionGroups } from "./robotSettings";
 import { Supported } from "./rows";
 
 const RobotOptions = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const flags = useCapabilitiesSupported(...robotOptionCapabilities);
     const supported: Supported = capability => flags[robotOptionCapabilities.indexOf(capability)] === true;
 
@@ -22,7 +23,7 @@ const RobotOptions = (): React.ReactElement => {
         <div className={styles.page}>
             <PageHeader title="Robot options" subtitle="Tunables and actions provided by the robot's firmware" back/>
             {groups.length > 0 && (
-                <div className={styles.grid}>
+                <div ref={gridRef} className={styles.grid}>
                     {groups.map(group => (
                         <OptionGroup key={group.title} title={group.title}>
                             {group.sections.map((section, sectionIndex) => (

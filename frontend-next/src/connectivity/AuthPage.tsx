@@ -1,7 +1,7 @@
 import { useHTTPBasicAuthConfigurationMutation, useHTTPBasicAuthConfigurationQuery } from "@api/hooks";
 import { HTTPBasicAuthConfiguration } from "@api/types";
 import React from "react";
-import { ConfirmSheet, InfoBox, PageHeader, PasswordField, Skeleton } from "../components";
+import { ConfirmSheet, InfoBox, PageHeader, PasswordField, Skeleton, useMasonryGrid } from "../components";
 import { authHints, authPayload, enablesAuth, validateAuth } from "./auth/authForm";
 import styles from "./connectivity.module.css";
 import { Field } from "./form/Field";
@@ -11,6 +11,7 @@ import { useSettingsForm } from "./form/useSettingsForm";
 import { Section } from "./Section";
 
 const AuthPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {data: storedConfig, isPending, isError} = useHTTPBasicAuthConfigurationQuery();
     const {mutate: updateConfig, isPending: updating} = useHTTPBasicAuthConfigurationMutation();
     const form = useSettingsForm(storedConfig);
@@ -54,7 +55,7 @@ const AuthPage = (): React.ReactElement => {
     return (
         <div className={styles.page}>
             <PageHeader title="Auth settings" back/>
-            <div className={styles.grid}>
+            <div ref={gridRef} className={styles.grid}>
                 <Section title="HTTP Basic Auth" busy={isPending && !isError}>{body}</Section>
                 <InfoBox variant="info">
                     <div className={styles.infoText}>

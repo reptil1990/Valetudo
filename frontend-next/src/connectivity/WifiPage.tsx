@@ -1,7 +1,7 @@
 import { useWifiConfigurationMutation, useWifiConfigurationPropertiesQuery, useWifiStatusQuery } from "@api/hooks";
 import { Capability, WifiStatus } from "@api/types";
 import React from "react";
-import { CapsuleButton, ConfirmSheet, InfoBox, PageHeader, PasswordField, Sheet, Skeleton } from "../components";
+import { CapsuleButton, ConfirmSheet, InfoBox, PageHeader, PasswordField, Sheet, Skeleton, useMasonryGrid } from "../components";
 import { useCapabilitiesStatus, useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
 import styles from "./connectivity.module.css";
 import { Field } from "./form/Field";
@@ -68,6 +68,7 @@ const ResetHint = (): React.ReactElement => {
 };
 
 const WifiConfiguration = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {data: status, isPending: statusPending, isError: statusError, isFetching: statusFetching, refetch: refetchStatus} = useWifiStatusQuery();
     const {data: properties, isPending: propertiesPending, isError: propertiesError} = useWifiConfigurationPropertiesQuery();
     const [scanSupported] = useCapabilitiesSupported(Capability.WifiScan);
@@ -116,7 +117,7 @@ const WifiConfiguration = (): React.ReactElement => {
                 back
                 actions={<RefreshButton fetching={statusFetching} onRefresh={refetchStatus}/>}
             />
-            <div className={styles.grid}>{content}</div>
+            <div ref={gridRef} className={styles.grid}>{content}</div>
             {properties?.provisionedReconfigurationSupported && !statusError && !propertiesError && (
                 <SaveBar
                     dirty={form.dirty}

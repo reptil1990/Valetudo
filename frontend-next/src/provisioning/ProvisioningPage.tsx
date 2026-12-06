@@ -63,7 +63,7 @@ const ProvisioningPage = (): React.ReactElement => {
                     </div>
                 </Tile>
             ) : (
-                <div className={pageStyles.grid}>
+                <div className={cx(pageStyles.grid, styles.cards)}>
                     <Tile title="Robot">
                         <RobotInformation/>
                     </Tile>

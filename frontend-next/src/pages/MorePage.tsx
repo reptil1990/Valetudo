@@ -2,7 +2,7 @@ import { useDuststreamingConfigurationQuery } from "@api/hooks";
 import { Capability } from "@api/types";
 import React from "react";
 import { Link } from "react-router-dom";
-import { SegmentedControl, SegmentedControlOption } from "../components";
+import { SegmentedControl, SegmentedControlOption, useMasonryGrid } from "../components";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
 import { ThemeSetting, useTheme } from "../shell/ThemeProvider";
 import styles from "./MorePage.module.css";
@@ -128,6 +128,7 @@ const EntryLink = ({entry}: { entry: Destination }): React.ReactElement => {
 };
 
 const MorePage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {setting, setSetting} = useTheme();
     const flags = useCapabilitiesSupported(...allCapabilities);
     const supported = allCapabilities.filter((_, index) => flags[index]);
@@ -151,7 +152,7 @@ const MorePage = (): React.ReactElement => {
     return (
         <div className={pageStyles.page}>
             <h1 className={pageStyles.heading}>More</h1>
-            <div className={styles.sections}>
+            <div ref={gridRef} className={styles.sections}>
                 {groups.map(group => {
                     const entries = group.entries.filter(isVisible);
                     if (entries.length === 0) {

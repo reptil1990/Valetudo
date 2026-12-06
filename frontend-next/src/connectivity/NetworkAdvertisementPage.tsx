@@ -4,7 +4,7 @@ import {
     useNetworkAdvertisementPropertiesQuery,
 } from "@api/hooks";
 import React from "react";
-import { InfoBox, PageHeader, Skeleton } from "../components";
+import { InfoBox, PageHeader, Skeleton, useMasonryGrid } from "../components";
 import styles from "./connectivity.module.css";
 import { Field } from "./form/Field";
 import { SaveBar } from "./form/SaveBar";
@@ -13,6 +13,7 @@ import { useSettingsForm } from "./form/useSettingsForm";
 import { Section } from "./Section";
 
 const NetworkAdvertisementPage = (): React.ReactElement => {
+    const gridRef = useMasonryGrid<HTMLDivElement>();
     const {data: storedConfig, isPending, isError} = useNetworkAdvertisementConfigurationQuery();
     const {data: properties, isPending: propertiesPending, isError: propertiesError} = useNetworkAdvertisementPropertiesQuery();
     const {mutate: updateConfig, isPending: updating} = useNetworkAdvertisementConfigurationMutation();
@@ -40,7 +41,7 @@ const NetworkAdvertisementPage = (): React.ReactElement => {
     return (
         <div className={styles.page}>
             <PageHeader title="Network advertisement" back/>
-            <div className={styles.grid}>
+            <div ref={gridRef} className={styles.grid}>
                 <Section title="Configuration" busy={(isPending || propertiesPending) && !isError && !propertiesError}>{body}</Section>
                 <InfoBox variant="info">
                     <div className={styles.infoText}>
