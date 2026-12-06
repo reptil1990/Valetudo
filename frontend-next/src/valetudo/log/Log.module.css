@@ -1,0 +1,116 @@
+.layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+
+.toolbar {
+    composes: group from "../../robot/options/options.module.css";
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-3) var(--sp-5);
+}
+
+.filter {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.levelControl {
+    flex: 0 1 260px;
+    min-width: 0;
+}
+
+.viewerTile {
+    composes: group from "../../robot/options/options.module.css";
+    padding: var(--sp-2);
+}
+
+/* Fills the viewport below header and toolbar; the phone height leaves room for the tab bar */
+.viewer {
+    --trace: #d7b4ff;
+    --debug: #6ee6d6;
+    height: calc(100dvh - 420px);
+    min-height: 240px;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: 14px;
+    background: var(--control-fill);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+:global([data-theme="light"]) .viewer {
+    --trace: #6b2fb3;
+    --debug: #00685f;
+}
+
+@media (min-width: 750px) {
+    .viewer {
+        height: calc(100dvh - 240px);
+    }
+}
+
+.line {
+    display: flex;
+    gap: var(--sp-3);
+    padding: var(--sp-1) 0;
+}
+
+.line + .line {
+    border-top: 1px solid var(--control-border);
+}
+
+.metadata {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--sp-2);
+}
+
+.timestamp {
+    white-space: nowrap;
+    color: var(--text-muted);
+}
+
+.level {
+    width: 3.5rem;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.line[data-level="trace"] .level {
+    color: var(--trace);
+}
+
+.line[data-level="debug"] .level {
+    color: var(--debug);
+}
+
+.line[data-level="info"] .level {
+    color: var(--ok);
+}
+
+.line[data-level="warn"] .level {
+    color: var(--warn);
+}
+
+.line[data-level="error"] .level {
+    color: var(--danger);
+}
+
+.content {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+}
+
+@media (max-width: 749px) {
+    .line {
+        flex-direction: column;
+        gap: var(--sp-1);
+    }
+}
