@@ -1,0 +1,67 @@
+.pad {
+    display: grid;
+    grid-template-columns: repeat(3, 68px);
+    grid-template-rows: repeat(3, 68px);
+    grid-template-areas:
+        ". forward ."
+        "left . right"
+        ". backward .";
+    gap: var(--sp-2);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    border: 1px solid var(--control-border);
+    border-radius: 20px;
+    background: var(--control-fill);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    touch-action: none;
+    cursor: pointer;
+    transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.button:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.held {
+    color: var(--accent-contrast);
+    background: var(--accent);
+    transform: scale(0.96);
+}
+
+.forward {
+    grid-area: forward;
+}
+
+.left {
+    grid-area: left;
+}
+
+.right {
+    grid-area: right;
+}
+
+.backward {
+    grid-area: backward;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button {
+        transition: none;
+    }
+
+    .held {
+        transform: none;
+    }
+}

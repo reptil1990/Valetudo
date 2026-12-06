@@ -1,0 +1,105 @@
+/* Fills the viewport above the floating tab bar so the controls can sit at the bottom, within reach of the thumb */
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-width: 0;
+    min-height: calc(100dvh - var(--sp-4) - 100px - env(safe-area-inset-bottom, 0px));
+}
+
+.layout {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+
+.tile {
+    composes: surface from "../../design/glass.module.css";
+    min-width: 0;
+    padding: var(--sp-4);
+    border-radius: var(--radius-tile);
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+    padding: var(--sp-4) var(--sp-3);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    width: 100%;
+    max-width: 440px;
+    min-width: 0;
+}
+
+/* Sized by their labels so "Keyboard" still fits at 320 px */
+.modes > button {
+    flex: 1 1 auto;
+    padding: 0 var(--sp-2);
+}
+
+.input {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 236px;
+}
+
+.camera {
+    padding: var(--sp-2);
+}
+
+/* As wide as the tile allows while the whole picture stays within the viewport height */
+.frame {
+    --chrome: 520px;
+    position: relative;
+    width: min(100%, calc((100dvh - var(--chrome)) * var(--ratio)));
+    min-width: min(100%, 240px);
+    aspect-ratio: var(--ratio);
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: calc(var(--radius-tile) - var(--sp-2));
+    background: #000;
+}
+
+.error {
+    margin: 0;
+    font-weight: 600;
+    color: var(--danger);
+}
+
+@media (min-width: 750px) {
+    .page {
+        min-height: calc(100dvh - 2 * var(--sp-5));
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: var(--sp-4);
+    }
+
+    .withCamera {
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+        align-items: start;
+    }
+
+    .controls {
+        align-items: center;
+        margin-top: 0;
+        padding: var(--sp-5);
+    }
+
+    .frame {
+        --chrome: 140px;
+    }
+}

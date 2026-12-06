@@ -1,8 +1,22 @@
 import React from "react";
-import { ComingSoon } from "./ComingSoon";
+import { PageHeader, Skeleton } from "../components";
+
+// Loaded on demand so the drive controls stay out of the main chunk
+const DriveScreen = React.lazy(() => import("./drive/DriveScreen"));
 
 const DrivePage = (): React.ReactElement => {
-    return <ComingSoon back={false} title="Drive" classicPath="/robot/manual_control"/>;
+    return (
+        <React.Suspense
+            fallback={(
+                <>
+                    <PageHeader title="Drive"/>
+                    <Skeleton height={320}/>
+                </>
+            )}
+        >
+            <DriveScreen/>
+        </React.Suspense>
+    );
 };
 
 export default DrivePage;
