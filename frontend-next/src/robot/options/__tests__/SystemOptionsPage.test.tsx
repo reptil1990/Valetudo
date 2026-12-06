@@ -91,6 +91,8 @@ describe("SystemOptionsPage", () => {
 
         const voicePacks = tile("Voice packs");
         expect(await within(voicePacks).findByText("Current language: EN")).toBeInTheDocument();
+        expect(within(voicePacks).getByLabelText("URL")).toHaveAttribute("placeholder", "https://");
+        expect(within(voicePacks).getByLabelText("Language code")).toHaveAttribute("placeholder", "VA");
 
         await user.type(within(voicePacks).getByLabelText("URL"), "http://example.invalid/pack.pkg");
         await user.type(within(voicePacks).getByLabelText("Language code"), "VA");

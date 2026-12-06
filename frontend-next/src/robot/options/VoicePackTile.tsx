@@ -63,8 +63,8 @@ export const VoicePackTile = (): React.ReactElement => {
                         </div>
                     )}
                     <div className={styles.fields}>
-                        <TextField label="URL" value={url} onChange={setUrl} disabled={commandDisabled}/>
-                        <TextField label="Language code" value={languageCode} onChange={setLanguageCode} disabled={commandDisabled}/>
+                        <TextField label="URL" value={url} onChange={setUrl} placeholder="https://" disabled={commandDisabled}/>
+                        <TextField label="Language code" value={languageCode} onChange={setLanguageCode} placeholder="VA" disabled={commandDisabled}/>
                         <TextField label="Hash" value={hash} onChange={setHash} disabled={commandDisabled}/>
                     </div>
                     <div className={styles.actions}>

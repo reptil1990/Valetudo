@@ -30,6 +30,10 @@
     transition: background-color 140ms ease, border-color 140ms ease;
 }
 
+.input::placeholder {
+    color: var(--text-muted);
+}
+
 .input:hover:not(:disabled, :focus) {
     background: var(--control-fill-active);
 }

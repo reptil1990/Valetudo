@@ -36,4 +36,10 @@ describe("TextField", () => {
         expect(field).toHaveAttribute("type", "password");
         expect(field).toBeDisabled();
     });
+
+    it("shows a placeholder while empty", () => {
+        render(<TextField label="URL" value="" onChange={vi.fn()} placeholder="https://"/>);
+
+        expect(screen.getByPlaceholderText("https://")).toBe(screen.getByRole("textbox", {name: "URL"}));
+    });
 });

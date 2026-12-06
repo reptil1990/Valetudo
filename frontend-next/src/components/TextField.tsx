@@ -7,6 +7,7 @@ export interface TextFieldProps {
     value: string;
     onChange: (value: string) => void;
     type?: React.HTMLInputTypeAttribute;
+    placeholder?: string;
     error?: string;
     disabled?: boolean;
     className?: string;
@@ -17,6 +18,7 @@ export const TextField = ({
     value,
     onChange,
     type = "text",
+    placeholder,
     error,
     disabled = false,
     className,
@@ -33,6 +35,7 @@ export const TextField = ({
                 type={type}
                 className={cx(styles.input, invalid && styles.invalid)}
                 value={value}
+                placeholder={placeholder}
                 disabled={disabled}
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? errorId : undefined}
