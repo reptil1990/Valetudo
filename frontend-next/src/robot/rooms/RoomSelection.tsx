@@ -1,8 +1,10 @@
 import { useCleanSegmentsMutation, useMapSegmentationPropertiesQuery, useSegmentsQuery } from "@api/hooks";
-import type { Segment } from "@api/types";
+import type { MapSegmentationActionRequestParameters, Segment } from "@api/types";
 import React from "react";
 import { Tile } from "../../components";
 import { useRobotCanStart } from "../../map/live/ActionBar";
+import { useApiRequest } from "../../map/live/ApiRequest";
+import { segmentCleanRequest } from "../../map/live/integrationRequests";
 import pageStyles from "../../pages/Page.module.css";
 import { RoomOption } from "./RoomOption";
 import { RoomsLoading } from "./RoomsLoading";
@@ -32,6 +34,16 @@ const RoomSelection = (): React.ReactElement => {
         setSelected([]);
     }, []);
     const {mutate: cleanSegments, isPending} = useCleanSegmentsMutation({onSuccess: clearSelection});
+
+    // Same payload as the live map's room action
+    const parameters: MapSegmentationActionRequestParameters | undefined = properties !== undefined && selected.length > 0 ? {
+        segment_ids: selected,
+        iterations: iterations,
+        customOrder: properties.customOrderSupport,
+    } : undefined;
+    const apiRequest = useApiRequest(() => {
+        return parameters !== undefined ? segmentCleanRequest(parameters) : undefined;
+    }, parameters !== undefined);
 
     const rooms = React.useMemo(() => {
         return segments !== undefined ? toRooms(segments) : undefined;
@@ -101,17 +113,13 @@ const RoomSelection = (): React.ReactElement => {
                 pending={isPending}
                 onClear={clearSelection}
                 onStart={() => {
-                    if (properties === undefined || selected.length === 0 || !canStart) {
-                        return;
+                    if (parameters !== undefined && canStart) {
+                        cleanSegments(parameters);
                     }
-                    // Same payload as the live map's room action
-                    cleanSegments({
-                        segment_ids: selected,
-                        iterations: iterations,
-                        customOrder: properties.customOrderSupport,
-                    });
                 }}
+                apiRequest={apiRequest}
             />
+            {apiRequest.sheet}
         </>
     );
 };

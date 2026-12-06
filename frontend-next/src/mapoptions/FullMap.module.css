@@ -1,0 +1,152 @@
+/* The live map's full-bleed layout: the map fills the content area and controls float on top */
+.page {
+    composes: page from "../map/LiveMapPage.module.css";
+}
+
+.visuallyHidden {
+    composes: title from "../map/LiveMapPage.module.css";
+}
+
+.map {
+    composes: map from "../map/LiveMapPage.module.css";
+}
+
+.loading {
+    composes: loading from "../map/LiveMapPage.module.css";
+}
+
+.message {
+    composes: message from "../map/LiveMapPage.module.css";
+}
+
+.top {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--sp-3) + env(safe-area-inset-top, 0px));
+    left: var(--sp-3);
+    right: var(--sp-3);
+    display: flex;
+    pointer-events: none;
+}
+
+@media (min-width: 750px) {
+    .top {
+        top: var(--sp-4);
+        left: var(--sp-4);
+        right: var(--sp-4);
+    }
+}
+
+/* A glass capsule holding the page header over the map */
+.header {
+    composes: surface from "../design/glass.module.css";
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 560px;
+    padding: var(--sp-1) var(--sp-2);
+    border-radius: 28px;
+    pointer-events: auto;
+}
+
+.header h1 {
+    font-size: 19px;
+    letter-spacing: -0.2px;
+}
+
+/* Spectator map: split layout on tall portrait screens, map above the camera */
+.split {
+    composes: page from "../map/LiveMapPage.module.css";
+    display: flex;
+    flex-direction: column;
+}
+
+.splitMap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.splitCamera {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    margin: 0 auto calc(66px + var(--sp-3) + var(--sp-2) + env(safe-area-inset-bottom, 0px));
+    background: #000000;
+    overflow: hidden;
+}
+
+/* The camera overlay cycles through the classic page's sizes on click */
+.camera {
+    position: absolute;
+    z-index: 10;
+    left: 32px;
+    bottom: calc(66px + var(--sp-3) + var(--sp-2) + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100% - 64px);
+    margin: 0;
+    padding: 0;
+    border: 2px solid var(--glass-border);
+    border-radius: 8px;
+    background: #000000;
+    box-shadow: var(--shadow, 0 6px 18px rgba(0, 0, 0, 0.35));
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+}
+
+.camera[data-size="small"] {
+    width: 25vmin;
+}
+
+.camera[data-size="medium"] {
+    width: 40vmin;
+}
+
+.camera[data-size="large"] {
+    width: 65vmin;
+}
+
+.camera[data-size="xlarge"] {
+    width: 85vmin;
+}
+
+.camera[data-size="fullscreen"] {
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.camera:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.camera > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+@media (min-width: 750px) {
+    .camera {
+        bottom: 32px;
+    }
+
+    .camera[data-size="fullscreen"] {
+        bottom: 0;
+    }
+
+    .splitCamera {
+        margin-bottom: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .camera {
+        transition: width 150ms ease;
+    }
+}

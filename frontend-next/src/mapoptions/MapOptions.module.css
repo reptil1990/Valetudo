@@ -1,0 +1,49 @@
+.page {
+    composes: page from "../robot/options/options.module.css";
+}
+
+.grid {
+    composes: grid from "../robot/options/options.module.css";
+}
+
+.section {
+    composes: section from "../robot/options/options.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+}
+
+.muted {
+    composes: muted from "../robot/options/options.module.css";
+}
+
+.error {
+    composes: error from "../robot/options/options.module.css";
+}
+
+/* Scoped so it outranks the capsule button's own text colour regardless of stylesheet order */
+.section .destructive,
+.pendingActions .destructive {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+.pending {
+    composes: group from "../robot/options/options.module.css";
+    border-color: color-mix(in srgb, var(--warn) 55%, var(--glass-border));
+}
+
+.pendingTitle {
+    composes: groupTitle from "../robot/options/options.module.css";
+}
+
+.pendingActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+}
+
+.pendingActions > * {
+    flex: 1 1 8rem;
+}
