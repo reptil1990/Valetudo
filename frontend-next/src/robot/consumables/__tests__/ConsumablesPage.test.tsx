@@ -12,8 +12,6 @@ import {
 import { Capability, ConsumableMeta, ConsumableState } from "@api/types";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
 import ConsumablesPage from "../../ConsumablesPage";
-// Loaded up front so the page's on-demand import resolves at once
-import "../ConsumableList";
 
 vi.mock("@api/hooks", async importOriginal => {
     return {
@@ -56,7 +54,6 @@ const renderPage = async (capabilities: Capability[] = [Capability.ConsumableMon
     const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
     queryClient.setQueryData(["capabilities"], capabilities);
 
-    // The page loads its content on demand; awaiting act lets it resolve
     await act(async () => {
         render(
             <QueryClientProvider client={queryClient}>

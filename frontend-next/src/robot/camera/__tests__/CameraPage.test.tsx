@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useDuststreamingConfigurationQuery, useDuststreamingPropertiesQuery } from "@api/hooks";
 import "../../../apiBase";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
-import CameraPage from "../../CameraPage";
 import CameraScreen from "../CameraScreen";
 
 vi.mock("@api/hooks", async importOriginal => {
@@ -40,7 +39,7 @@ interface Fixture {
     installed?: boolean;
 }
 
-const renderCamera = ({capabilities = [Capability.Duststreaming], enabled, installed = true}: Fixture, path = "/camera") => {
+const renderCamera = ({capabilities = [Capability.Duststreaming], enabled, installed = true}: Fixture) => {
     vi.mocked(useDuststreamingConfigurationQuery).mockReturnValue(queryResult(enabled === undefined ? undefined : {enabled: enabled}));
     vi.mocked(useDuststreamingPropertiesQuery).mockReturnValue(queryResult({width: 640, height: 480, duststreamerInstalled: installed}));
 
@@ -49,12 +48,11 @@ const renderCamera = ({capabilities = [Capability.Duststreaming], enabled, insta
 
     return render(
         <QueryClientProvider client={queryClient}>
-            <MemoryRouter initialEntries={[path]}>
+            <MemoryRouter initialEntries={["/camera"]}>
                 <CapabilitiesProvider>
                     <Routes>
                         <Route path="/" element={<p>Home</p>}/>
                         <Route path="/camera" element={<CameraScreen/>}/>
-                        <Route path="/lazy" element={<CameraPage/>}/>
                     </Routes>
                 </CapabilitiesProvider>
             </MemoryRouter>
@@ -65,12 +63,6 @@ const renderCamera = ({capabilities = [Capability.Duststreaming], enabled, insta
 describe("CameraPage", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-    });
-
-    it("loads the camera screen on demand for its route", async () => {
-        renderCamera({enabled: true, installed: false}, "/lazy");
-
-        expect(await screen.findByRole("button", {name: "Show full screen"})).toBeInTheDocument();
     });
 
     it.each([

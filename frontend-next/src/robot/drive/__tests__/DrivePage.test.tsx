@@ -15,7 +15,6 @@ import {
     useManualControlStateQuery,
 } from "@api/hooks";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
-import DrivePage from "../../DrivePage";
 import DriveScreen from "../DriveScreen";
 
 vi.mock("@api/client", async importOriginal => {
@@ -64,7 +63,7 @@ interface Fixture {
 const mutate = vi.fn();
 let manualControlEnabled = false;
 
-const renderDrive = (fixture: Fixture, Page: React.ComponentType = DriveScreen) => {
+const renderDrive = (fixture: Fixture) => {
     manualControlEnabled = fixture.enabled ?? false;
 
     const state = (): never => queryResult({enabled: manualControlEnabled});
@@ -87,7 +86,7 @@ const renderDrive = (fixture: Fixture, Page: React.ComponentType = DriveScreen) 
         <QueryClientProvider client={queryClient}>
             <CapabilitiesProvider>
                 <MemoryRouter>
-                    <Page/>
+                    <DriveScreen/>
                 </MemoryRouter>
             </CapabilitiesProvider>
         </QueryClientProvider>
@@ -121,13 +120,6 @@ describe("DrivePage", () => {
     afterEach(() => {
         vi.useRealTimers();
         Object.defineProperty(document, "hidden", {configurable: true, get: () => false});
-    });
-
-    it("loads the drive screen on demand for its route", async () => {
-        vi.useRealTimers();
-        renderDrive({capabilities: [Capability.ManualControl]}, DrivePage);
-
-        expect(await screen.findByRole("switch", {name: "Enable manual control"})).toBeInTheDocument();
     });
 
     it("explains that the robot cannot be driven when neither capability is supported", () => {

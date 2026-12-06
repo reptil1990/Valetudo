@@ -13,8 +13,6 @@ import {
 import { Capability, Segment } from "@api/types";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
 import RoomsPage from "../../RoomsPage";
-// Loaded up front so the page's on-demand import resolves at once
-import "../RoomSelection";
 
 vi.mock("@api/hooks", async importOriginal => {
     return {
@@ -80,7 +78,6 @@ const renderPage = async (fixture: Fixture = {}): Promise<void> => {
     const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
     queryClient.setQueryData(["capabilities"], fixture.capabilities ?? [Capability.MapSegmentation]);
 
-    // The page loads its content on demand; awaiting act lets it resolve
     await act(async () => {
         render(
             <QueryClientProvider client={queryClient}>

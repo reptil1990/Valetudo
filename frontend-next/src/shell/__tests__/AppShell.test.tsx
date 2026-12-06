@@ -8,11 +8,17 @@ import App from "../../App";
 import { mockMatchMedia } from "../../test/matchMedia";
 import { ErrorBoundary } from "../ErrorBoundary";
 
+// The pages only have to show up here: their requests never settle and no event stream is opened
 vi.mock("@api/client", async importOriginal => {
-    return {
-        ...await importOriginal<typeof import("@api/client")>(),
-        fetchCapabilities: vi.fn(),
-    };
+    const original = await importOriginal<Record<string, unknown>>();
+
+    return Object.fromEntries(Object.entries(original).map(([name, value]) => {
+        if (typeof value !== "function" || !/^(fetch|send|update|delete|subscribe)/.test(name)) {
+            return [name, value];
+        }
+
+        return [name, vi.fn(name.startsWith("subscribe") ? () => () => undefined : () => new Promise(() => undefined))];
+    }));
 });
 
 // The dashboard has its own tests; here it only has to show that the home route rendered
@@ -70,28 +76,21 @@ describe("AppShell", () => {
     });
 
     it.each([
-        ["/drive", "Drive", "../#/robot/manual_control", false],
-        ["/camera", "Camera", "../#/robot/camera", true],
-        ["/consumables", "Consumables", "../#/robot/consumables", true],
-        ["/statistics", "Statistics", "../#/robot/total_statistics", true],
-        ["/options/robot", "Robot options", "../#/options/robot", true],
-        ["/options/robot/system", "System options", "../#/options/robot/system", true],
-        ["/options/robot/quirks", "Quirks", "../#/options/robot/quirks", true],
-    ])("renders the %s placeholder with a way to the classic page", async (path, title, classicHref, back) => {
+        ["/rooms", "Rooms"],
+        ["/drive", "Drive"],
+        ["/camera", "Camera"],
+        ["/consumables", "Consumables"],
+        ["/statistics", "Statistics"],
+        ["/options/robot", "Robot options"],
+        ["/options/robot/system", "System options"],
+        ["/options/robot/quirks", "Quirks"],
+    ])("renders the %s page inside the shell", async (path, title) => {
+        vi.mocked(fetchCapabilities).mockResolvedValue(Object.values(Capability));
         renderApp(path);
 
         expect(await screen.findByRole("heading", {name: title, level: 1})).toBeInTheDocument();
-        expect(screen.getByText("This page is coming soon")).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", classicHref);
-        expect(screen.queryByRole("button", {name: "Back"}) !== null).toBe(back);
-    });
-
-    it("leads from the Rooms placeholder to the new map instead of the classic one", async () => {
-        renderApp("/rooms");
-
-        expect(await screen.findByText("This page is coming soon")).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: "Open map"})).toHaveAttribute("href", "#/map");
-        expect(screen.queryByRole("link", {name: "Open in classic UI"})).not.toBeInTheDocument();
+        expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
+        expect(screen.queryByText("This page is coming soon")).not.toBeInTheDocument();
     });
 
     it("offers classic destinations, the theme setting and the way back on the More page", async () => {

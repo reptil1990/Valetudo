@@ -4,11 +4,8 @@ import { Link } from "react-router-dom";
 import { Icon, PageHeader, Tile } from "../components";
 import pageStyles from "../pages/Page.module.css";
 import { useCapabilitiesSupported } from "../shell/CapabilitiesProvider";
-import { RoomsLoading } from "./rooms/RoomsLoading";
 import styles from "./rooms/MapLink.module.css";
-
-// Loaded on demand to keep the main chunk small
-const RoomSelection = React.lazy(() => import("./rooms/RoomSelection"));
+import RoomSelection from "./rooms/RoomSelection";
 
 const RoomsPage = (): React.ReactElement => {
     const [segmentation] = useCapabilitiesSupported(Capability.MapSegmentation);
@@ -25,9 +22,7 @@ const RoomsPage = (): React.ReactElement => {
                 }
             />
             {segmentation ? (
-                <React.Suspense fallback={<RoomsLoading/>}>
-                    <RoomSelection/>
-                </React.Suspense>
+                <RoomSelection/>
             ) : (
                 <div className={pageStyles.grid}>
                     <Tile>

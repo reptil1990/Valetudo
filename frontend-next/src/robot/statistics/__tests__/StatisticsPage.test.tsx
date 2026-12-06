@@ -8,8 +8,6 @@ import { useTotalStatisticsQuery } from "@api/hooks";
 import { Capability, ValetudoDataPoint } from "@api/types";
 import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
 import StatisticsPage from "../../StatisticsPage";
-// Loaded up front so the page's on-demand import resolves at once
-import "../Statistics";
 
 vi.mock("@api/hooks", async importOriginal => {
     return {
@@ -41,7 +39,6 @@ const renderPage = async (
     const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
     queryClient.setQueryData(["capabilities"], capabilities);
 
-    // The page loads its content on demand; awaiting act lets it resolve
     await act(async () => {
         render(
             <QueryClientProvider client={queryClient}>
