@@ -1,4 +1,5 @@
 import { RefObject, useEffect, useState } from "react";
+import { useMapCustomizationsQuery } from "@api/hooks";
 import type { RawMapData } from "@api/RawMapData";
 import type { PaletteMode } from "@classic/map/utils/types";
 import { MapEngine } from "./engine/MapEngine";
@@ -21,6 +22,8 @@ export const useMapEngine = (
     const documentPaletteMode = usePaletteMode();
     const paletteMode = options.paletteMode ?? documentPaletteMode;
     const [engine, setEngine] = useState<MapEngine | null>(null);
+    const {data: customizations} = useMapCustomizationsQuery();
+    const segmentColors = customizations?.segmentColors;
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -41,6 +44,13 @@ export const useMapEngine = (
     useEffect(() => {
         engine?.setPalette(paletteMode);
     }, [engine, paletteMode]);
+
+    // Also before setMap; until the colours have loaded, every room keeps its automatic colour
+    useEffect(() => {
+        if (segmentColors !== undefined && segmentColors !== null && typeof segmentColors === "object") {
+            engine?.setSegmentColors(segmentColors);
+        }
+    }, [engine, segmentColors]);
 
     useEffect(() => {
         engine?.setMap(rawMap);

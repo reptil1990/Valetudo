@@ -5,6 +5,7 @@ import ZoneClientStructure from "@classic/map/structures/client_structures/ZoneC
 import { TapTouchHandlerEvent } from "@classic/map/utils/touch_handling/events/TapTouchHandlerEvent";
 import fixtureMap from "../../../../../backend/test/lib/robots/dreame/res/map/1c_1096_fullcleanup.json";
 import { MapEngine } from "../MapEngine";
+import SegmentLabelMapStructure from "../SegmentLabelMapStructure";
 
 // jsdom has neither DOMMatrix nor a 2D context; with an identity transform, canvas pixels are map pixels
 const {FakeContextWrapper, layerManagers, touchHandlers} = vi.hoisted(() => {
@@ -66,6 +67,7 @@ vi.mock("@classic/map/MapLayerManager", () => {
                 draw: vi.fn(() => Promise.resolve()),
                 getCanvas: vi.fn(() => ({})),
                 setSelectedSegmentIds: vi.fn(),
+                setSegmentColorOverrides: vi.fn(),
                 destroy: vi.fn(),
             };
             layerManagers.push(manager);
@@ -187,6 +189,58 @@ describe("MapEngine", () => {
 
         expect(onSegment).not.toHaveBeenCalled();
         expect(onMap).toHaveBeenCalledWith({x: 5, y: 5});
+
+        engine.destroy();
+    });
+
+    it("reports a tap on a room's pill as a tap on that room, wherever the pill sits", async () => {
+        const engine = createEngine();
+        const onSegment = vi.fn();
+        const onStructure = vi.fn();
+        const onMap = vi.fn();
+        engine.on("tap-segment", onSegment);
+        engine.on("tap-structure", onStructure);
+        engine.on("tap-map", onMap);
+        engine.setMap(map);
+        await settle();
+        vi.spyOn(SegmentLabelMapStructure.prototype, "tap").mockImplementation(function (this: SegmentLabelMapStructure) {
+            return {stopPropagation: this.id === "1"};
+        });
+
+        tap(5, 5);
+
+        expect(onSegment).toHaveBeenCalledTimes(1);
+        expect(onSegment).toHaveBeenCalledWith("1");
+        expect(onStructure).not.toHaveBeenCalled();
+        expect(onMap).toHaveBeenCalledWith({x: 5, y: 5});
+
+        engine.destroy();
+    });
+
+    it("hands valid segment colours to the layer renderer and redraws only when they change", async () => {
+        const engine = createEngine();
+        const layerManager = layerManagers[0];
+        engine.setMap(map);
+        await settle();
+        const drawsBefore = layerManager.draw.mock.calls.length;
+
+        engine.setSegmentColors({"1": "#123456", "99": "#abcdef", "3": "red"});
+        await settle();
+
+        expect(layerManager.setSegmentColorOverrides).toHaveBeenLastCalledWith({"1": "#123456", "99": "#abcdef"});
+        expect(layerManager.draw.mock.calls.length).toBe(drawsBefore + 1);
+
+        engine.setSegmentColors({"99": "#abcdef", "1": "#123456"});
+        await settle();
+
+        expect(layerManager.setSegmentColorOverrides).toHaveBeenCalledTimes(1);
+        expect(layerManager.draw.mock.calls.length).toBe(drawsBefore + 1);
+
+        engine.setSegmentColors({});
+        await settle();
+
+        expect(layerManager.setSegmentColorOverrides).toHaveBeenLastCalledWith({});
+        expect(layerManager.draw.mock.calls.length).toBe(drawsBefore + 2);
 
         engine.destroy();
     });

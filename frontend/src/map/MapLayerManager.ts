@@ -1,5 +1,5 @@
 import {RawMapData} from "../api";
-import {PaletteMode} from "./utils/types";
+import {PaletteMode, SegmentColorOverrides} from "./utils/types";
 import {LayerColorOverrides, PROCESS_LAYERS} from "./MapLayerManagerUtils";
 
 export class MapLayerManager {
@@ -23,6 +23,7 @@ export class MapLayerManager {
     };
     private selectedSegmentIds: string[];
     private readonly colorOverrides: LayerColorOverrides | undefined;
+    private segmentColorOverrides: SegmentColorOverrides | undefined;
 
     /**
      * @param {LayerColorOverrides} [colorOverrides] - Replaces the default layer colours. Omitted, today's colours are used.
@@ -117,7 +118,8 @@ export class MapLayerManager {
                         pixelSize: data.pixelSize,
                         paletteMode: paletteMode,
                         selectedSegmentIds: this.selectedSegmentIds,
-                        colorOverrides: this.colorOverrides
+                        colorOverrides: this.colorOverrides,
+                        segmentColorOverrides: this.segmentColorOverrides
                     });
 
                     this.mapLayerManagerWorkerLastNonce = data.metaData.nonce;
@@ -137,7 +139,8 @@ export class MapLayerManager {
                         data.pixelSize,
                         paletteMode,
                         this.selectedSegmentIds,
-                        this.colorOverrides
+                        this.colorOverrides,
+                        this.segmentColorOverrides
                     );
 
                     this.segmentLookupInfo = {
@@ -193,6 +196,13 @@ export class MapLayerManager {
 
     setSelectedSegmentIds(selectedSegmentIds: string[]) {
         this.selectedSegmentIds = selectedSegmentIds;
+    }
+
+    /**
+     * @param {SegmentColorOverrides} [segmentColorOverrides] - Applies from the next draw on. Omitted, every segment gets its automatic colour.
+     */
+    setSegmentColorOverrides(segmentColorOverrides?: SegmentColorOverrides) {
+        this.segmentColorOverrides = segmentColorOverrides;
     }
 
     getCanvas(): HTMLCanvasElement {

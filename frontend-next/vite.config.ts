@@ -18,6 +18,15 @@ export default defineConfig({
                 find: /^\.\/structures\/map_structures\/ObstacleMapStructure$/,
                 replacement: fromHere("src/map/engine/ObstacleMapStructure.ts"),
             },
+            // StructureManager builds these with the Glass look; the engine imports the Glass files directly
+            {
+                find: /^\.\/structures\/map_structures\/SegmentLabelMapStructure$/,
+                replacement: fromHere("src/map/engine/SegmentLabelMapStructure.ts"),
+            },
+            {
+                find: /^\.\/structures\/map_structures\/VirtualWallMapStructure$/,
+                replacement: fromHere("src/map/engine/VirtualWallMapStructure.ts"),
+            },
         ],
         // Files imported from ../frontend would otherwise resolve these from frontend/node_modules
         dedupe: ["react", "react-dom", "axios", "@tanstack/react-query"],

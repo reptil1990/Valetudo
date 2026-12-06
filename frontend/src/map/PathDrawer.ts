@@ -10,6 +10,8 @@ type PathDrawerOptions = {
     paletteMode: PaletteMode,
     width?: number,
     opacity?: number,
+    /** Replaces the colour of the palette mode */
+    color?: string,
 };
 
 export class PathDrawer {
@@ -39,7 +41,8 @@ export class PathDrawer {
             pathMapEntities,
             pixelSize,
             width,
-            opacity
+            opacity,
+            color
         } = options;
 
         let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${mapWidth}" height="${mapHeight}" viewBox="0 0 ${mapWidth} ${mapHeight}">`;
@@ -52,6 +55,9 @@ export class PathDrawer {
             case "dark":
                 pathColor = "#000000";
                 break;
+        }
+        if (color !== undefined) {
+            pathColor = color;
         }
 
         const paths = pathMapEntities.filter(e => e.type === RawMapEntityType.Path).map(e => e.points);

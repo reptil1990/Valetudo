@@ -26,7 +26,8 @@ self.addEventListener( "message", ( evt ) => {
         evt.data.pixelSize,
         evt.data.paletteMode,
         evt.data.selectedSegmentIds,
-        evt.data.colorOverrides
+        evt.data.colorOverrides,
+        evt.data.segmentColorOverrides
     );
 
     self.postMessage(

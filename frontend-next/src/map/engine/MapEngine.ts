@@ -5,7 +5,6 @@ import StructureManager from "@classic/map/StructureManager";
 import ClientStructure from "@classic/map/structures/client_structures/ClientStructure";
 import ChargerLocationMapStructure from "@classic/map/structures/map_structures/ChargerLocationMapStructure";
 import RobotPositionMapStructure from "@classic/map/structures/map_structures/RobotPositionMapStructure";
-import SegmentLabelMapStructure from "@classic/map/structures/map_structures/SegmentLabelMapStructure";
 import Structure from "@classic/map/structures/Structure";
 import { Canvas2DContextTrackingWrapper } from "@classic/map/utils/Canvas2DContextTrackingWrapper";
 import { clampMapScalingFactorFactor, considerHiDPI } from "@classic/map/utils/helpers";
@@ -17,9 +16,11 @@ import { PinchEndTouchHandlerEvent } from "@classic/map/utils/touch_handling/eve
 import { PinchMoveTouchHandlerEvent } from "@classic/map/utils/touch_handling/events/PinchMoveTouchHandlerEvent";
 import { PinchStartTouchHandlerEvent } from "@classic/map/utils/touch_handling/events/PinchStartTouchHandlerEvent";
 import { TapTouchHandlerEvent } from "@classic/map/utils/touch_handling/events/TapTouchHandlerEvent";
-import type { PaletteMode, PointCoordinates } from "@classic/map/utils/types";
+import type { PaletteMode, PointCoordinates, SegmentColorOverrides } from "@classic/map/utils/types";
 import { createSegmentLookup, findSegmentAt, SegmentLookup } from "./hitTesting";
-import { LAYER_COLORS } from "./palette";
+import { drawCharger, drawRobot, toScreenSpace } from "./mapLook";
+import { LAYER_COLORS, MAP_PALETTES, SEGMENT_COLOR_PATTERN } from "./palette";
+import SegmentLabelMapStructure from "./SegmentLabelMapStructure";
 
 export type InteractionMode = "view" | "structures";
 
@@ -36,7 +37,7 @@ export interface MapEngineEvents {
 export interface MapContent {
     /** Entities that become map structures and markers. Default: all */
     entityFilter?: (entity: RawMapEntity) => boolean;
-    /** Default: true */
+    /** Default: on interactive maps only, because the pills would cover a small preview */
     segmentLabels?: boolean;
     /** 0 hides the paths. Default: 1 */
     pathOpacity?: number;
@@ -54,14 +55,18 @@ type Listeners = { [E in keyof MapEngineEvents]: Set<MapEngineEvents[E]> };
 const SCROLL_ZOOM_PER_PIXEL = (1 / 4) / 100;
 const SCROLL_SETTLE_MS = 250;
 
-const traceRoundedRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void => {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
+const validSegmentColors = (colors: Record<string, unknown>): SegmentColorOverrides => {
+    return Object.fromEntries(Object.entries(colors).filter((entry): entry is [string, string] => {
+        return typeof entry[1] === "string" && SEGMENT_COLOR_PATTERN.test(entry[1]);
+    }));
+};
+
+const sameSegmentColors = (a: SegmentColorOverrides, b: SegmentColorOverrides): boolean => {
+    const keys = Object.keys(a);
+
+    return keys.length === Object.keys(b).length && keys.every(k => {
+        return Object.prototype.hasOwnProperty.call(b, k) && a[k] === b[k];
+    });
 };
 
 export class MapEngine {
@@ -83,6 +88,7 @@ export class MapEngine {
     private segmentLookup: SegmentLookup = createSegmentLookup([]);
     private selectedSegmentIds: string[] = [];
     private showSegmentOrder = false;
+    private segmentColors: SegmentColorOverrides = {};
     private interactionMode: InteractionMode = "view";
     private content: MapContent = {};
 
@@ -162,6 +168,17 @@ export class MapEngine {
 
         this.applySegmentSelection();
         this.scheduleUpdate();
+    }
+
+    // Fixed colours ("#rrggbb") per segment id; ids without one, unknown ids and invalid colours get the automatic colour
+    setSegmentColors(colors: Record<string, string>): void {
+        const valid = validSegmentColors(colors);
+
+        if (!sameSegmentColors(valid, this.segmentColors)) {
+            this.segmentColors = valid;
+            this.layerManager.setSegmentColorOverrides(valid);
+            this.scheduleUpdate();
+        }
     }
 
     getSelectedSegments(): string[] {
@@ -294,7 +311,8 @@ export class MapEngine {
         const rawMap = this.rawMap!;
         const paletteMode = this.paletteMode;
         const selectedSegmentIds = this.selectedSegmentIds;
-        const {segmentLabels = true, pathOpacity = 1, coveragePathWidth} = this.content;
+        const {segmentLabels = this.interactive, pathOpacity = 1, coveragePathWidth} = this.content;
+        const palette = MAP_PALETTES[paletteMode];
         const entities = this.visibleEntities(rawMap);
 
         this.runningUpdates++;
@@ -327,7 +345,8 @@ export class MapEngine {
                     mapHeight: rawMap.size.y,
                     pixelSize: rawMap.pixelSize,
                     paletteMode: paletteMode,
-                    ...(pathOpacity !== 1 ? {opacity: pathOpacity} : {}),
+                    color: palette.path,
+                    opacity: palette.pathOpacity * pathOpacity,
                 }));
             }
 
@@ -471,64 +490,55 @@ export class MapEngine {
         ctx.imageSmoothingEnabled = true;
 
         // Structures and markers are drawn in screen space so that they keep their size at every zoom level
-        const toScreenSpace = this.ctxWrapper.getTransform();
+        const screenTransform = this.ctxWrapper.getTransform();
         const scaleFactor = this.ctxWrapper.getScaleFactor().scaleX;
         const pixelSize = this.structureManager.getPixelSize();
         this.ctxWrapper.save();
         this.ctxWrapper.setTransform(1, 0, 0, 1, 0, 0);
 
+        const style = getComputedStyle(this.canvas);
+        const accent = style.getPropertyValue("--accent").trim();
+        this.segmentLabels().forEach(label => {
+            label.accent = accent || label.accent;
+            label.fontFamily = style.fontFamily || label.fontFamily;
+        });
+
         this.structureManager.getMapStructures().forEach(s => {
             // Drawn as markers below
             if (s.type !== RobotPositionMapStructure.TYPE && s.type !== ChargerLocationMapStructure.TYPE) {
-                s.draw(this.ctxWrapper, toScreenSpace, scaleFactor, pixelSize);
+                s.draw(this.ctxWrapper, screenTransform, scaleFactor, pixelSize);
             }
         });
-        this.drawMarkers(ctx, toScreenSpace);
+        this.drawMarkers(ctx, screenTransform);
         this.structureManager.getClientStructures().forEach(s => {
-            s.draw(this.ctxWrapper, toScreenSpace, scaleFactor, pixelSize);
+            s.draw(this.ctxWrapper, screenTransform, scaleFactor, pixelSize);
         });
 
         this.ctxWrapper.restore();
     }
 
-    private drawMarkers(ctx: CanvasRenderingContext2D, toScreenSpace: DOMMatrix): void {
+    private drawMarkers(ctx: CanvasRenderingContext2D, transform: DOMMatrixInit): void {
         const rawMap = this.rawMap;
 
         if (rawMap === undefined) {
             return;
         }
 
-        const style = getComputedStyle(this.canvas);
-        const token = (name: string, fallback: string): string => {
-            return style.getPropertyValue(name).trim() || fallback;
-        };
-        const accent = token("--accent", "#3aa0ff");
-        const text = token("--text", "#f2f5fa");
-
-        const toScreen = (entity: RawMapEntity): DOMPoint => {
-            return new DOMPoint(
+        const toScreen = (entity: RawMapEntity): PointCoordinates => {
+            return toScreenSpace(
+                transform,
                 Math.floor(entity.points[0] / rawMap.pixelSize),
                 Math.floor(entity.points[1] / rawMap.pixelSize)
-            ).matrixTransform(toScreenSpace);
+            );
         };
-
-        ctx.save();
-
         const entities = this.visibleEntities(rawMap);
 
         entities.filter(e => {
             return e.type === RawMapEntityType.ChargerLocation;
         }).forEach(e => {
             const p = toScreen(e);
-            const w = considerHiDPI(16);
-            const h = considerHiDPI(11);
 
-            traceRoundedRect(ctx, p.x - w / 2, p.y - h / 2, w, h, considerHiDPI(3));
-            ctx.fillStyle = text;
-            ctx.fill();
-            ctx.lineWidth = considerHiDPI(2);
-            ctx.strokeStyle = accent;
-            ctx.stroke();
+            drawCharger(ctx, p.x, p.y);
         });
 
         entities.filter(e => {
@@ -536,23 +546,8 @@ export class MapEngine {
         }).forEach(e => {
             const p = toScreen(e);
 
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, considerHiDPI(14), 0, 2 * Math.PI);
-            ctx.globalAlpha = 0.25;
-            ctx.fillStyle = accent;
-            ctx.fill();
-            ctx.globalAlpha = 1;
-
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, considerHiDPI(7), 0, 2 * Math.PI);
-            ctx.fillStyle = accent;
-            ctx.fill();
-            ctx.lineWidth = considerHiDPI(2);
-            ctx.strokeStyle = text;
-            ctx.stroke();
+            drawRobot(ctx, p.x, p.y, e.metaData.angle ?? 0);
         });
-
-        ctx.restore();
     }
 
     private registerInteractionHandlers(): void {
@@ -638,7 +633,10 @@ export class MapEngine {
             return result.stopPropagation;
         });
 
-        if (tappedMapStructure !== undefined) {
+        // A room's pill stands for its room, wherever the pill sits
+        const tappedLabel = tappedMapStructure instanceof SegmentLabelMapStructure ? tappedMapStructure : undefined;
+
+        if (tappedMapStructure !== undefined && tappedLabel === undefined) {
             this.requestDraw();
             this.emit("tap-structure", tappedMapStructure);
 
@@ -653,7 +651,7 @@ export class MapEngine {
         }
 
         const {x, y} = this.ctxWrapper.mapPointToCurrentTransform(tappedPoint.x, tappedPoint.y);
-        const segmentId = findSegmentAt(this.segmentLookup, {x: x, y: y});
+        const segmentId = tappedLabel?.id ?? findSegmentAt(this.segmentLookup, {x: x, y: y});
 
         if (segmentId !== null) {
             this.emit("tap-segment", segmentId);

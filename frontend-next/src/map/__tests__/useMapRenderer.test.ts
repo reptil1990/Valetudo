@@ -2,6 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RawMapData } from "@api/RawMapData";
 import fixtureMap from "../../../../backend/test/lib/robots/dreame/res/map/1c_1096_fullcleanup.json";
+import { useMapCustomizationsQuery } from "@api/hooks";
+import { MapEngine } from "../engine/MapEngine";
 import { useMapRenderer } from "../useMapRenderer";
 
 interface Transform {
@@ -76,11 +78,16 @@ vi.mock("@classic/map/MapLayerManager", () => {
             return {
                 destroy: () => undefined,
                 setSelectedSegmentIds: () => undefined,
+                setSegmentColorOverrides: () => undefined,
                 draw: () => Promise.resolve(),
                 getCanvas: () => ({}),
             };
         },
     };
+});
+
+vi.mock("@api/hooks", () => {
+    return {useMapCustomizationsQuery: vi.fn(() => ({data: undefined}))};
 });
 
 vi.mock("@classic/map/PathDrawer", () => {
@@ -143,6 +150,19 @@ describe("useMapRenderer", () => {
     afterEach(() => {
         vi.unstubAllGlobals();
         vi.restoreAllMocks();
+    });
+
+    it("gives the engine the room colours of the robot's config once they have loaded", () => {
+        const setSegmentColors = vi.spyOn(MapEngine.prototype, "setSegmentColors");
+        const {hook} = renderRenderer(false);
+
+        expect(setSegmentColors).not.toHaveBeenCalled();
+
+        vi.mocked(useMapCustomizationsQuery).mockReturnValue({data: {segmentColors: {"16": "#ff7eb6"}}} as never);
+        hook.rerender({rawMap: map});
+
+        expect(setSegmentColors).toHaveBeenLastCalledWith({"16": "#ff7eb6"});
+        vi.mocked(useMapCustomizationsQuery).mockReturnValue({data: undefined} as never);
     });
 
     it("keeps fitting the map to a resized container until the user moves it", () => {

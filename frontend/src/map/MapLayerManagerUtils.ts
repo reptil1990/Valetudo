@@ -1,7 +1,7 @@
 // noinspection ES6PreferShortImport - Import cannot be shortened without ending up with a cyclic dependency in the build
 import {RawMapLayer, RawMapLayerMaterial} from "../api/RawMapData";
 import {FourColorTheoremSolver} from "./utils/colors/FourColorTheoremSolver";
-import {PaletteMode} from "./utils/types";
+import {PaletteMode, SegmentColorOverrides} from "./utils/types";
 import {darkPalette, lightPalette} from "../colors";
 
 export type RGBColor = {
@@ -245,7 +245,8 @@ export function PROCESS_LAYERS(
     pixelSize: number,
     paletteMode: PaletteMode,
     selectedSegmentIds: string[],
-    colorOverrides?: LayerColorOverrides
+    colorOverrides?: LayerColorOverrides,
+    segmentColorOverrides?: SegmentColorOverrides
 ) {
     const dimensions = CALCULATE_REQUIRED_DIMENSIONS(layers);
     const width = dimensions.x.sum;
@@ -274,6 +275,7 @@ export function PROCESS_LAYERS(
     if (colorOverrides) {
         ({colors, accentColors, backgroundColors, backgroundAccentColors} = BUILD_LAYER_COLOR_SETS(colorOverrides, paletteMode));
     }
+    const segmentColorSets = segmentColorOverrides ? BUILD_SEGMENT_COLOR_SETS(segmentColorOverrides, paletteMode) : new Map<string, LayerColorSets>();
 
     [...layers].sort((a,b) => {
         return (TYPE_SORT_MAPPING[a.type] ?? 0) - (TYPE_SORT_MAPPING[b.type] ?? 0);
@@ -302,13 +304,14 @@ export function PROCESS_LAYERS(
                 break;
             case "segment": {
                 const colorId = colorFinder.getColor((layer.metaData.segmentId ?? ""));
+                const override = segmentColorSets.get(layer.metaData.segmentId ?? "");
 
                 if (hasSelectedSegments || selectedSegmentIds.includes(layer.metaData.segmentId ?? "")) {
-                    color = colors.segments[colorId];
-                    accentColor = accentColors.segments[colorId];
+                    color = override?.colors.segments[0] ?? colors.segments[colorId];
+                    accentColor = override?.accentColors.segments[0] ?? accentColors.segments[colorId];
                 } else {
-                    color = backgroundColors.segments[colorId];
-                    accentColor = backgroundAccentColors.segments[colorId];
+                    color = override?.backgroundColors.segments[0] ?? backgroundColors.segments[colorId];
+                    accentColor = override?.backgroundAccentColors.segments[0] ?? backgroundAccentColors.segments[colorId];
                 }
                 break;
             }
@@ -358,14 +361,39 @@ export function PROCESS_LAYERS(
     };
 }
 
-function BUILD_LAYER_COLOR_SETS(overrides: LayerColorOverrides, paletteMode: PaletteMode) {
+type LayerColorSets = {
+    colors: LayerColors;
+    accentColors: LayerColors;
+    backgroundColors: LayerColors;
+    backgroundAccentColors: LayerColors;
+};
+
+function BUILD_LAYER_COLOR_SETS(overrides: LayerColorOverrides, paletteMode: PaletteMode): LayerColorSets {
     const defaults = paletteMode === "dark" ? DARK_COLORS : COLORS;
-    const colors: LayerColors = {
+
+    return DERIVE_LAYER_COLOR_SETS({
         floor: overrides.floor ? hexToRgb(overrides.floor[paletteMode]) : defaults.floor,
         wall: overrides.wall ? hexToRgb(overrides.wall[paletteMode]) : defaults.wall,
         segments: overrides.segments[paletteMode].map(hexToRgb)
-    };
+    }, paletteMode);
+}
 
+// One single-colour set per valid override; entries that are not "#rrggbb" are ignored
+function BUILD_SEGMENT_COLOR_SETS(overrides: SegmentColorOverrides, paletteMode: PaletteMode): Map<string, LayerColorSets> {
+    const sets = new Map<string, LayerColorSets>();
+
+    Object.entries(overrides).forEach(([segmentId, hex]) => {
+        if (typeof hex === "string" && /^#[0-9a-f]{6}$/i.test(hex)) {
+            const color = hexToRgb(hex);
+
+            sets.set(segmentId, DERIVE_LAYER_COLOR_SETS({floor: color, wall: color, segments: [color]}, paletteMode));
+        }
+    });
+
+    return sets;
+}
+
+function DERIVE_LAYER_COLOR_SETS(colors: LayerColors, paletteMode: PaletteMode): LayerColorSets {
     // Same brightness steps as the default colour sets of the respective mode
     const steps = paletteMode === "dark" ?
         {accent: -25, wallAccent: -15, background: -50, wallBackground: -20, backgroundAccent: -10, wallBackgroundAccent: -5} :

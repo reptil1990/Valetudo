@@ -48,6 +48,7 @@ vi.mock("@classic/map/MapLayerManager", () => {
                 draw: vi.fn(() => Promise.resolve()),
                 getCanvas: vi.fn(() => ({})),
                 setSelectedSegmentIds: vi.fn(),
+                setSegmentColorOverrides: vi.fn(),
                 destroy: vi.fn(),
             };
         },
@@ -60,13 +61,13 @@ vi.mock("@classic/map/PathDrawer", () => {
 
 const map = preprocessMap(JSON.parse(JSON.stringify(fixtureMap)) as RawMapData);
 
-const createEngine = (): MapEngine => {
+const createEngine = (interactive = false): MapEngine => {
     const canvas = document.createElement("canvas");
     Object.defineProperty(canvas, "clientWidth", {get: () => 400});
     Object.defineProperty(canvas, "clientHeight", {get: () => 300});
     vi.spyOn(canvas, "getContext").mockReturnValue({} as never);
 
-    return new MapEngine(canvas, {interactive: false});
+    return new MapEngine(canvas, {interactive: interactive});
 };
 
 const settle = async (): Promise<void> => {
@@ -91,9 +92,9 @@ describe("MapEngine map content", () => {
         vi.restoreAllMocks();
     });
 
-    it("by default turns every entity into structures, labels the segments and draws the paths opaque", async () => {
+    it("by default turns every entity into structures, labels the segments and draws the paths white at 80 %", async () => {
         const update = vi.spyOn(StructureManager.prototype, "updateMapStructuresFromMapData");
-        const engine = createEngine();
+        const engine = createEngine(true);
 
         engine.setMap(map);
         await settle();
@@ -101,7 +102,27 @@ describe("MapEngine map content", () => {
         expect(update).toHaveBeenLastCalledWith(expect.objectContaining({entities: map.entities}));
         const manager = update.mock.contexts[update.mock.contexts.length - 1] as StructureManager;
         expect(manager.getMapStructures().some(s => s.type === SegmentLabelMapStructure.TYPE)).toBe(true);
-        expect(vi.mocked(PathDrawer.drawPaths).mock.lastCall?.[0].opacity ?? 1).toBe(1);
+        expect(vi.mocked(PathDrawer.drawPaths).mock.lastCall?.[0]).toEqual(expect.objectContaining({color: "#ffffff", opacity: 0.8}));
+
+        engine.destroy();
+    });
+
+    it("leaves the labels off a non-interactive preview unless asked for them", async () => {
+        const update = vi.spyOn(StructureManager.prototype, "updateMapStructuresFromMapData");
+        const engine = createEngine(false);
+        const hasLabels = (): boolean => {
+            const manager = update.mock.contexts[update.mock.contexts.length - 1] as StructureManager;
+
+            return manager.getMapStructures().some(s => s.type === SegmentLabelMapStructure.TYPE);
+        };
+
+        engine.setMap(map);
+        await settle();
+        expect(hasLabels()).toBe(false);
+
+        engine.setMapContent({segmentLabels: true});
+        await settle();
+        expect(hasLabels()).toBe(true);
 
         engine.destroy();
     });
@@ -120,7 +141,7 @@ describe("MapEngine map content", () => {
         expect(entities.every(onlyCharger)).toBe(true);
         const manager = update.mock.contexts[update.mock.contexts.length - 1] as StructureManager;
         expect(manager.getMapStructures().some(s => s.type === SegmentLabelMapStructure.TYPE)).toBe(false);
-        expect(vi.mocked(PathDrawer.drawPaths).mock.lastCall?.[0].opacity).toBe(0.5);
+        expect(vi.mocked(PathDrawer.drawPaths).mock.lastCall?.[0].opacity).toBeCloseTo(0.4);
 
         engine.destroy();
     });
