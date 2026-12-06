@@ -1,0 +1,75 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: var(--sp-3);
+}
+
+.tile {
+    composes: surface from "../../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+    padding: var(--sp-4);
+    border-radius: var(--radius-tile);
+    overflow-wrap: anywhere;
+}
+
+.name {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.track {
+    height: 8px;
+    margin: var(--sp-1) 0;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: rgba(128, 134, 148, 0.3);
+}
+
+.fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+}
+
+.remaining {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.depleted {
+    color: var(--warn);
+    font-weight: 600;
+}
+
+.reset {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.help {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    max-width: 60ch;
+    overflow-wrap: anywhere;
+}
+
+.helpHeading {
+    margin-top: var(--sp-2);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.helpSubheading {
+    margin-top: var(--sp-1);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.helpList {
+    margin: 0;
+    padding-left: var(--sp-5);
+}

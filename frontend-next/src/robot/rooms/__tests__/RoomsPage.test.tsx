@@ -1,0 +1,260 @@
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import React from "react";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+    useCleanSegmentsMutation,
+    useMapSegmentationPropertiesQuery,
+    useRobotStatusQuery,
+    useSegmentsQuery,
+} from "@api/hooks";
+import { Capability, Segment } from "@api/types";
+import { CapabilitiesProvider } from "../../../shell/CapabilitiesProvider";
+import RoomsPage from "../../RoomsPage";
+// Loaded up front so the page's on-demand import resolves at once
+import "../RoomSelection";
+
+vi.mock("@api/hooks", async importOriginal => {
+    return {
+        ...await importOriginal<typeof import("@api/hooks")>(),
+        useCleanSegmentsMutation: vi.fn(),
+        useMapSegmentationPropertiesQuery: vi.fn(),
+        useRobotStatusQuery: vi.fn(),
+        useSegmentsQuery: vi.fn(),
+    };
+});
+
+const ROOMS: Segment[] = [
+    {id: "1", name: "Kitchen"},
+    {id: "2", name: "Bathroom"},
+    {id: "3"},
+];
+
+interface Fixture {
+    capabilities?: Capability[];
+    segments?: Segment[];
+    status?: string;
+    iterationMax?: number;
+    customOrderSupport?: boolean;
+    segmentsError?: boolean;
+}
+
+const mutate = vi.fn();
+let mutationOptions: { onSuccess?: () => void } | undefined;
+let refetchSegments = vi.fn();
+
+const queryResult = (data: unknown, refetch = vi.fn()): never => {
+    return {data: data, isPending: data === undefined, isError: false, refetch: refetch} as never;
+};
+
+const renderPage = async (fixture: Fixture = {}): Promise<void> => {
+    vi.mocked(useSegmentsQuery).mockReturnValue(fixture.segmentsError ?
+        {data: undefined, isPending: false, isError: true, refetch: refetchSegments} as never :
+        queryResult(fixture.segments ?? ROOMS, refetchSegments));
+    vi.mocked(useMapSegmentationPropertiesQuery).mockReturnValue(queryResult({
+        iterationCount: {min: 1, max: fixture.iterationMax ?? 3},
+        customOrderSupport: fixture.customOrderSupport ?? true,
+    }));
+    vi.mocked(useRobotStatusQuery).mockImplementation(((select?: (s: unknown) => unknown) => {
+        const status = {value: fixture.status ?? "docked", flag: "none"};
+
+        return queryResult(select ? select(status) : status);
+    }) as never);
+    // The mutation turns pending when it is sent, like the real one
+    vi.mocked(useCleanSegmentsMutation).mockImplementation(((options: { onSuccess?: () => void }) => {
+        mutationOptions = options;
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const [isPending, setPending] = React.useState(false);
+
+        return {
+            mutate: (variables: unknown) => {
+                mutate(variables);
+                setPending(true);
+            },
+            isPending: isPending,
+        };
+    }) as never);
+
+    const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
+    queryClient.setQueryData(["capabilities"], fixture.capabilities ?? [Capability.MapSegmentation]);
+
+    // The page loads its content on demand; awaiting act lets it resolve
+    await act(async () => {
+        render(
+            <QueryClientProvider client={queryClient}>
+                <CapabilitiesProvider>
+                    <MemoryRouter initialEntries={["/rooms"]}>
+                        <RoomsPage/>
+                    </MemoryRouter>
+                </CapabilitiesProvider>
+            </QueryClientProvider>
+        );
+    });
+};
+
+const startButton = (): HTMLElement => {
+    return screen.getByRole("button", {name: /^(Clean \d+ rooms?|Select rooms)$/});
+};
+
+describe("RoomsPage", () => {
+    beforeEach(() => {
+        mutate.mockReset();
+        mutationOptions = undefined;
+        refetchSegments = vi.fn();
+    });
+
+    it("lists every room with a checkbox and names unnamed rooms by their id", async () => {
+        await renderPage();
+
+        expect(screen.getByRole("heading", {name: "Rooms", level: 1})).toBeInTheDocument();
+        expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+        expect(screen.getByRole("checkbox", {name: "Kitchen"})).not.toBeChecked();
+        expect(screen.getByRole("checkbox", {name: "Bathroom"})).not.toBeChecked();
+        expect(screen.getByRole("checkbox", {name: "Room 3"})).not.toBeChecked();
+    });
+
+    it("links to the live map", async () => {
+        await renderPage();
+
+        expect(screen.getByRole("link", {name: "Show on map"})).toHaveAttribute("href", "/map");
+    });
+
+    it("starts disabled with \"Select rooms\" until a room is chosen", async () => {
+        await renderPage();
+
+        expect(startButton()).toHaveTextContent("Select rooms");
+        expect(startButton()).toBeDisabled();
+
+        await userEvent.click(screen.getByRole("checkbox", {name: "Kitchen"}));
+
+        expect(startButton()).toHaveTextContent("Clean 1 room");
+        expect(startButton()).toBeEnabled();
+
+        await userEvent.click(screen.getByRole("button", {name: "Clear selection"}));
+
+        expect(screen.getByRole("checkbox", {name: "Kitchen"})).not.toBeChecked();
+        expect(startButton()).toHaveTextContent("Select rooms");
+    });
+
+    it("sends the live map's payload for 2 rooms, 2 iterations and custom order", async () => {
+        await renderPage({iterationMax: 3, customOrderSupport: true});
+
+        await userEvent.click(screen.getByRole("checkbox", {name: "Bathroom"}));
+        await userEvent.click(screen.getByRole("checkbox", {name: "Kitchen"}));
+        await userEvent.click(within(screen.getByRole("group", {name: "Iterations"})).getByRole("button", {name: "Increase"}));
+        await userEvent.click(screen.getByRole("button", {name: "Clean 2 rooms"}));
+
+        expect(mutate).toHaveBeenCalledTimes(1);
+        expect(mutate).toHaveBeenCalledWith({segment_ids: ["2", "1"], iterations: 2, customOrder: true});
+    });
+
+    it("numbers the rooms in tap order when the robot supports a custom order", async () => {
+        await renderPage({customOrderSupport: true});
+
+        await userEvent.click(screen.getByRole("checkbox", {name: "Room 3"}));
+        await userEvent.click(screen.getByRole("checkbox", {name: "Kitchen"}));
+
+        expect(screen.getByRole("checkbox", {name: "Room 3"})).toHaveAccessibleDescription("Order 1");
+        expect(screen.getByRole("checkbox", {name: "Kitchen"})).toHaveAccessibleDescription("Order 2");
+
+        await userEvent.click(screen.getByRole("checkbox", {name: "Room 3"}));
+
+        expect(screen.getByRole("checkbox", {name: "Room 3"})).not.toBeChecked();
+        expect(screen.getByRole("checkbox", {name: "Kitchen"})).toHaveAccessibleDescription("Order 1");
+    });
+
+    it("shows neither order nor iterations when the robot supports neither", async () => {
+        await renderPage({iterationMax: 1, customOrderSupport: false});
+
+        await userEvent.click(screen.getByRole("checkbox", {name: "Kitchen"}));
+
+        expect(screen.getByRole("checkbox", {name: "Kitchen"})).toBeChecked();
+        expect(screen.getByRole("checkbox", {name: "Kitchen"})).not.toHaveAccessibleDescription(/Order/);
+        expect(screen.queryByRole("group", {name: "Iterations"})).not.toBeInTheDocument();
+
+        await userEvent.click(startButton());
+
+        expect(mutate).toHaveBeenCalledWith({segment_ids: ["1"], iterations: 1, customOrder: false});
+    });
+
+    it("limits the iteration count to the robot's maximum", async () => {
+        await renderPage({iterationMax: 2});
+
+        const iterations = screen.getByRole("group", {name: "Iterations"});
+        expect(within(iterations).getByRole("button", {name: "Decrease"})).toBeDisabled();
+        await userEvent.click(within(iterations).getByRole("button", {name: "Increase"}));
+
+        expect(within(iterations).getByRole("status")).toHaveTextContent("2×");
+        expect(within(iterations).getByRole("button", {name: "Increase"})).toBeDisabled();
+    });
+
+    it("disables the start button while the robot is busy", async () => {
+        await renderPage({status: "cleaning"});
+
+        await userEvent.click(screen.getByRole("checkbox", {name: "Kitchen"}));
+
+        expect(startButton()).toHaveTextContent("Clean 1 room");
+        expect(startButton()).toBeDisabled();
+        expect(screen.getByText("Cannot start room cleaning while the robot is busy")).toBeInTheDocument();
+    });
+
+    it("does not send twice while the command is pending and clears the selection afterwards", async () => {
+        await renderPage();
+
+        await userEvent.click(screen.getByRole("checkbox", {name: "Kitchen"}));
+        await userEvent.click(startButton());
+
+        expect(startButton()).toBeDisabled();
+        await userEvent.click(startButton());
+        expect(mutate).toHaveBeenCalledTimes(1);
+
+        React.act(() => {
+            mutationOptions?.onSuccess?.();
+        });
+
+        expect(screen.getByRole("checkbox", {name: "Kitchen"})).not.toBeChecked();
+    });
+
+    it("explains when the robot has not reported any rooms yet", async () => {
+        await renderPage({segments: []});
+
+        expect(screen.getByText("This robot has not reported any rooms yet.")).toBeInTheDocument();
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", {name: "Select rooms"})).not.toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Show on map"})).toBeInTheDocument();
+    });
+
+    it("lists many rooms and truncates long names but keeps them readable", async () => {
+        const longName = "The very long room name of the guest bathroom on the upper floor next to the stairs";
+        const many: Segment[] = Array.from({length: 40}, (_, i) => {
+            return {id: String(i + 1), name: i === 0 ? longName : `Room name ${i + 1}`};
+        });
+        await renderPage({segments: many});
+
+        expect(screen.getAllByRole("checkbox")).toHaveLength(40);
+
+        const name = screen.getByText(longName);
+        expect(name).toHaveAttribute("title", longName);
+        expect(getComputedStyle(name).textOverflow).toBe("ellipsis");
+        expect(getComputedStyle(name).whiteSpace).toBe("nowrap");
+        expect(screen.getByRole("checkbox", {name: longName})).toBeInTheDocument();
+    });
+
+    it("offers a retry when the rooms cannot be loaded", async () => {
+        await renderPage({segmentsError: true});
+
+        await userEvent.click(screen.getByRole("button", {name: "Retry"}));
+
+        expect(refetchSegments).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    });
+
+    it("says so when the robot does not support room cleaning", async () => {
+        await renderPage({capabilities: []});
+
+        expect(screen.getByText("This robot does not support room cleaning.")).toBeInTheDocument();
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    });
+});

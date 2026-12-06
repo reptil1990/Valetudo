@@ -1,0 +1,132 @@
+.totals {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: var(--sp-3);
+}
+
+.tile,
+.section {
+    composes: surface from "../../design/glass.module.css";
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+    padding: var(--sp-4);
+    border-radius: var(--radius-tile);
+    overflow-wrap: anywhere;
+}
+
+.totalHead {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+}
+
+.totalText {
+    min-width: 0;
+}
+
+.totalName {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.totalValue {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.achievement {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.achievementTitle {
+    font-weight: 700;
+}
+
+.description {
+    color: var(--text-muted);
+}
+
+.sectionTitle {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    gap: var(--sp-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.badgeItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sp-1);
+    min-width: 0;
+    padding: var(--sp-3);
+    border: 1px solid var(--control-border);
+    border-radius: 16px;
+    background: var(--control-fill);
+    font-size: 14px;
+    text-align: center;
+}
+
+.achievedAt {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--sp-1);
+    font-variant-numeric: tabular-nums;
+}
+
+.achievedLabel,
+.notYet {
+    color: var(--text-muted);
+}
+
+.badge {
+    flex-shrink: 0;
+}
+
+/* The classic award colours: gold on deep blue */
+.earned .rosette {
+    fill: #002990;
+    stroke: #ffb922;
+}
+
+.earned .ring,
+.earned .glyph {
+    stroke: #ffb922;
+    fill: #ffb922;
+}
+
+.earned .ring {
+    fill: none;
+}
+
+.unearned {
+    color: var(--text-muted);
+}
+
+.unearned .rosette {
+    fill: rgba(128, 134, 148, 0.24);
+    stroke: currentColor;
+}
+
+.unearned .ring {
+    fill: none;
+    stroke: currentColor;
+}
+
+.unearned .glyph {
+    fill: currentColor;
+}

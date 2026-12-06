@@ -1,0 +1,155 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--sp-2) var(--sp-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    min-width: 0;
+}
+
+.room {
+    composes: surface from "../../design/glass.module.css";
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 60px;
+    padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
+    border-radius: var(--radius-tile);
+    cursor: pointer;
+    transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.room:active {
+    transform: scale(0.98);
+}
+
+.room:has(.input:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.checked {
+    border-color: var(--focus-ring);
+}
+
+/* The native checkbox, invisible over the whole tile, keeps keyboard and screen reader behaviour; the round indicator shows its state */
+.input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--text-muted);
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.checked .indicator {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/*
+ * Stays reachable while the list scrolls: above the phone tab bar (its 12 px offset, 66 px height and a gap),
+ * on desktop at the window's bottom right.
+ */
+.bar {
+    composes: surface from "../../design/glass.module.css";
+    position: sticky;
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-2);
+    border-radius: 32px;
+}
+
+@media (min-width: 750px) {
+    .bar {
+        bottom: var(--sp-5);
+        align-self: flex-end;
+        width: min(100%, 560px);
+    }
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.start {
+    flex: 1 0 auto;
+}
+
+.iterations {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+}
+
+.iterationsLabel {
+    padding-left: var(--sp-2);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* Keeps the stepper and the clear button on one row on small phones; the group still carries the name */
+@media (max-width: 399px) {
+    .iterationsLabel {
+        display: none;
+    }
+}
+
+.hint,
+.error {
+    padding: 0 var(--sp-2);
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.error {
+    flex: 1 1 160px;
+    color: var(--text);
+}
