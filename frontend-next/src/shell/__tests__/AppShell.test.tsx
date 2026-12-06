@@ -1,24 +1,18 @@
+import * as client from "@api/client";
 import { Capability } from "@api/types";
-import { QueryClient } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchCapabilities } from "@api/client";
-import App from "../../App";
+import React from "react";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockMatchMedia } from "../../test/matchMedia";
 import { ErrorBoundary } from "../ErrorBoundary";
+import { renderApp, resetResponses, responses } from "./appHarness";
 
-// The pages only have to show up here: their requests never settle and no event stream is opened
+// Requests not answered below never settle, so every page only has to show up
 vi.mock("@api/client", async importOriginal => {
-    const original = await importOriginal<Record<string, unknown>>();
+    const {mockClient} = await import("./apiStub");
 
-    return Object.fromEntries(Object.entries(original).map(([name, value]) => {
-        if (typeof value !== "function" || !/^(fetch|send|update|delete|subscribe)/.test(name)) {
-            return [name, value];
-        }
-
-        return [name, vi.fn(name.startsWith("subscribe") ? () => () => undefined : () => new Promise(() => undefined))];
-    }));
+    return mockClient(await importOriginal());
 });
 
 // The dashboard has its own tests; here it only has to show that the home route rendered
@@ -28,21 +22,58 @@ vi.mock("../../pages/HomePage", () => {
     };
 });
 
-const renderApp = (path: string): void => {
-    window.location.hash = `#${path}`;
-    const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}});
+const allCapabilities = Object.values(Capability);
 
-    render(<App queryClient={queryClient}/>);
+const setUp = (capabilities: Capability[] = allCapabilities): void => {
+    responses.fetchCapabilities = capabilities;
+    responses.fetchValetudoInformation = {embedded: false, systemId: "abc", welcomeDialogDismissed: true};
+    responses.fetchValetudoEvents = [];
+    responses.fetchDuststreamingConfiguration = {enabled: true};
 };
 
 describe("AppShell", () => {
+    // The route chunks load before the tests, so a busy machine cannot make a lazy page miss the query timeout
+    beforeAll(async () => {
+        await Promise.all([
+            import("../../map/LiveMapPage"),
+            import("../../map/EditMapPage"),
+            import("../../robot/RoomsPage"),
+            import("../../robot/drive/DriveScreen"),
+            import("../../robot/camera/CameraScreen"),
+            import("../../robot/ConsumablesPage"),
+            import("../../robot/StatisticsPage"),
+            import("../../robot/options/RobotOptions"),
+            import("../../robot/options/SystemOptions"),
+            import("../../robot/options/Quirks"),
+            import("../../valetudo/TimersPage"),
+            import("../../valetudo/UpdaterPage"),
+            import("../../valetudo/LogPage"),
+            import("../../valetudo/SystemInformationPage"),
+            import("../../valetudo/ValetudoOptionsPage"),
+            import("../../valetudo/HelpPage"),
+            import("../../valetudo/AboutPage"),
+            import("../../connectivity/ConnectivityPage"),
+            import("../../connectivity/WifiPage"),
+            import("../../connectivity/MqttPage"),
+            import("../../connectivity/NtpPage"),
+            import("../../connectivity/NetworkAdvertisementPage"),
+            import("../../connectivity/AuthPage"),
+            import("../../mapoptions/MapOptionsPage"),
+            import("../../mapoptions/RobotCoveragePage"),
+            import("../../mapoptions/SpectatorMapPage"),
+            import("../../provisioning/ProvisioningPage"),
+            import("../../pages/MorePage"),
+        ]);
+    }, 60_000);
+
     beforeEach(() => {
-        vi.mocked(fetchCapabilities).mockReset();
-        vi.mocked(fetchCapabilities).mockResolvedValue([Capability.MapSegmentation]);
+        resetResponses();
+        vi.clearAllMocks();
+        setUp();
     });
 
     it("still renders navigation and an error tile when capabilities fail to load", async () => {
-        vi.mocked(fetchCapabilities).mockRejectedValue(new Error("offline"));
+        responses.fetchCapabilities = () => Promise.reject(new Error("offline"));
         renderApp("/");
 
         expect(await screen.findByText("Couldn't load")).toBeInTheDocument();
@@ -54,52 +85,28 @@ describe("AppShell", () => {
     });
 
     it("leaves desktop destinations out of the phone tab bar", async () => {
+        setUp([Capability.MapSegmentation]);
         renderApp("/");
+
         expect(await screen.findByText("Home dashboard")).toBeInTheDocument();
         expect(screen.queryByRole("link", {name: "Timers"})).not.toBeInTheDocument();
     });
 
     it("shows the rail with desktop destinations at 750 px and up", async () => {
         mockMatchMedia({"(min-width: 750px)": true});
+        setUp([Capability.MapSegmentation]);
         renderApp("/");
 
-        const nav = screen.getByRole("navigation", {name: "Main"});
+        const nav = await screen.findByRole("navigation", {name: "Main"});
         expect(await within(nav).findByRole("link", {name: "Rooms"})).toBeInTheDocument();
         expect(within(nav).getByRole("link", {name: "Timers"})).toBeInTheDocument();
     });
 
-    it.each([
-        ["/timers", "Timers", "/valetudo/timers"],
-        ["/updater", "Updater", "/valetudo/updater"],
-        ["/log", "Log", "/valetudo/log"],
-        ["/system", "System information", "/valetudo/system_information"],
-        ["/options/valetudo", "Valetudo options", "/options/valetudo"],
-        ["/help", "General help", "/valetudo/help"],
-        ["/about", "About Valetudo", "/valetudo/about"],
-        ["/options/connectivity", "Connectivity options", "/options/connectivity"],
-        ["/options/connectivity/wifi", "Wi-Fi connectivity", "/options/connectivity/wifi"],
-        ["/options/connectivity/mqtt", "MQTT connectivity", "/options/connectivity/mqtt"],
-        ["/options/connectivity/ntp", "NTP connectivity", "/options/connectivity/ntp"],
-        ["/options/connectivity/networkadvertisement", "Network advertisement", "/options/connectivity/networkadvertisement"],
-        ["/options/connectivity/auth", "Auth settings", "/options/connectivity/auth"],
-        ["/options/map", "Map options", "/options/map_management"],
-        ["/options/map/coverage", "Robot coverage map", "/options/map_management/robot_coverage"],
-        ["/options/map/spectator", "Spectator map", "/options/map_management/spectator"],
-    ])("renders the %s placeholder inside the shell with a link to the classic page", async (path, title, classicPath) => {
-        renderApp(path);
+    it("renders the dashboard at / inside the shell", async () => {
+        renderApp("/");
 
-        expect(await screen.findByRole("heading", {name: title, level: 1})).toBeInTheDocument();
-        expect(screen.getByText("Coming soon")).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", `../#${classicPath}`);
+        expect(await screen.findByText("Home dashboard")).toBeInTheDocument();
         expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
-    });
-
-    it("renders the provisioning placeholder without the shell navigation", async () => {
-        renderApp("/provisioning");
-
-        expect(await screen.findByRole("heading", {name: "Provisioning", level: 1})).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: "Open in classic UI"})).toHaveAttribute("href", "../#/");
-        expect(screen.queryByRole("navigation", {name: "Main"})).not.toBeInTheDocument();
     });
 
     it.each([
@@ -111,17 +118,55 @@ describe("AppShell", () => {
         ["/options/robot", "Robot options"],
         ["/options/robot/system", "System options"],
         ["/options/robot/quirks", "Quirks"],
+        ["/options/valetudo", "Valetudo options"],
+        ["/options/connectivity", "Connectivity options"],
+        ["/options/connectivity/wifi", "Wi-Fi connectivity"],
+        ["/options/connectivity/mqtt", "MQTT connectivity"],
+        ["/options/connectivity/ntp", "NTP connectivity"],
+        ["/options/connectivity/networkadvertisement", "Network advertisement"],
+        ["/options/connectivity/auth", "Auth settings"],
+        ["/options/map", "Map options"],
+        ["/options/map/coverage", "Robot coverage map"],
+        ["/options/map/spectator", "Spectator map"],
+        ["/timers", "Timers"],
+        ["/updater", "Updater"],
+        ["/log", "Log"],
+        ["/system", "System information"],
+        ["/help", "General help"],
+        ["/about", "About Valetudo"],
+        ["/more", "More"],
+        ["/map", "Map"],
     ])("renders the %s page inside the shell", async (path, title) => {
-        vi.mocked(fetchCapabilities).mockResolvedValue(Object.values(Capability));
         renderApp(path);
 
         expect(await screen.findByRole("heading", {name: title, level: 1})).toBeInTheDocument();
         expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
-        expect(screen.queryByText("Coming soon")).not.toBeInTheDocument();
+    });
+
+    // Without edit capabilities the editor shows its heading right away; with them it waits for the map
+    it("renders the /map/edit page inside the shell", async () => {
+        setUp([]);
+        renderApp("/map/edit");
+
+        expect(await screen.findByRole("heading", {name: "Edit map", level: 1})).toBeInTheDocument();
+        expect(screen.getByRole("navigation", {name: "Main"})).toBeInTheDocument();
+    });
+
+    it("renders the provisioning page without the shell navigation", async () => {
+        responses.fetchRobotInformation = {manufacturer: "Dreame", modelName: "L10S Ultra"};
+        responses.fetchValetudoVersionInformation = {release: "2026.10.0", commit: "abc"};
+        renderApp("/provisioning");
+
+        expect(await screen.findByRole("heading", {name: "Valetudo", level: 1})).toBeInTheDocument();
+        expect(await screen.findByText("L10S Ultra")).toBeInTheDocument();
+        expect(screen.queryByRole("navigation", {name: "Main"})).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", {name: /^Events/})).not.toBeInTheDocument();
+        expect(client.fetchValetudoEvents).not.toHaveBeenCalled();
     });
 
     it("offers in-app destinations, the theme setting and the way back on the More page", async () => {
         const user = userEvent.setup();
+        setUp([Capability.MapSegmentation]);
         renderApp("/more");
 
         expect(await screen.findByRole("link", {name: "Timers"})).toHaveAttribute("href", "#/timers");
