@@ -1,0 +1,217 @@
+{
+  "legend": {
+    "grid": "One string per pixel row. '#' wall layer pixel, '.' floor layer pixel, '1'-'9' segment layer pixel with that segmentId, ' ' nothing.",
+    "origin": "Absolute pixel coordinates of grid cell [0, 0].",
+    "coordinates": "charger, robot and lines are in grid cells. In cm they are (origin + cell) * pixelSize. Lines are [x1, y1, x2, y2] and are rasterised from (x1, y1) to (x2, y2).",
+    "expected": "The grid after filtering. 'x' marks a removed pixel; all other cells are unchanged."
+  },
+  "fixtures": [
+    {
+      "name": "ghost room seen through a mirror gap is removed, walls next to kept floor stay",
+      "pixelSize": 5,
+      "origin": [100, 40],
+      "charger": [2, 2],
+      "lines": [[9, 1, 9, 4]],
+      "grid": [
+        "##########      ",
+        "#11111111#######",
+        "#11111111122222#",
+        "#11111111122222#",
+        "#11111111#######",
+        "##########      "
+      ],
+      "expected": [
+        "##########      ",
+        "#11111111##xxxxx",
+        "#111111111xxxxxx",
+        "#111111111xxxxxx",
+        "#11111111##xxxxx",
+        "##########      "
+      ]
+    },
+    {
+      "name": "line that does not close the opening removes nothing",
+      "pixelSize": 5,
+      "origin": [100, 40],
+      "charger": [2, 2],
+      "lines": [[9, 1, 9, 2]],
+      "grid": [
+        "##########      ",
+        "#........#######",
+        "#..............#",
+        "#..............#",
+        "#........#######",
+        "##########      "
+      ],
+      "expected": [
+        "##########      ",
+        "#........#######",
+        "#..............#",
+        "#..............#",
+        "#........#######",
+        "##########      "
+      ]
+    },
+    {
+      "name": "unreachable pocket away from the line is kept",
+      "pixelSize": 5,
+      "origin": [0, 0],
+      "charger": [6, 5],
+      "lines": [[9, 1, 9, 4]],
+      "grid": [
+        "##########      ",
+        "#........#######",
+        "#.###..........#",
+        "#.#.#..........#",
+        "#.###....#######",
+        "#........#      ",
+        "##########      "
+      ],
+      "expected": [
+        "##########      ",
+        "#........##xxxxx",
+        "#.###.....xxxxxx",
+        "#.#.#.....xxxxxx",
+        "#.###....##xxxxx",
+        "#........#      ",
+        "##########      "
+      ]
+    },
+    {
+      "name": "specks up to 2 empty pixels away are removed, further ones are kept",
+      "pixelSize": 5,
+      "origin": [10, 20],
+      "charger": [2, 2],
+      "lines": [[9, 1, 9, 3]],
+      "grid": [
+        "##########          ",
+        "#........#          ",
+        "#............  .   .",
+        "#........#          ",
+        "##########          "
+      ],
+      "expected": [
+        "##########          ",
+        "#........#          ",
+        "#.........xxx  x   .",
+        "#........#          ",
+        "##########          "
+      ]
+    },
+    {
+      "name": "line through the middle of a room removes the half without the charger",
+      "pixelSize": 5,
+      "origin": [50, 50],
+      "charger": [1, 2],
+      "robot": [9, 2],
+      "lines": [[5, 0, 5, 4]],
+      "grid": [
+        "############",
+        "#..........#",
+        "#..........#",
+        "#..........#",
+        "############"
+      ],
+      "expected": [
+        "#######xxxxx",
+        "#.....xxxxxx",
+        "#.....xxxxxx",
+        "#.....xxxxxx",
+        "#######xxxxx"
+      ]
+    },
+    {
+      "name": "diagonal line cuts off a corner",
+      "pixelSize": 5,
+      "origin": [0, 0],
+      "charger": [1, 1],
+      "lines": [[0, 6, 9, 1]],
+      "grid": [
+        "##########",
+        "#........#",
+        "#........#",
+        "#........#",
+        "#........#",
+        "#........#",
+        "##########"
+      ],
+      "expected": [
+        "##########",
+        "#........#",
+        "#........#",
+        "#......xx#",
+        "#....xxxxx",
+        "#..xxxxxxx",
+        "#####xxxxx"
+      ]
+    },
+    {
+      "name": "robot position is the start when there is no charger",
+      "pixelSize": 5,
+      "origin": [100, 40],
+      "robot": [2, 2],
+      "lines": [[9, 1, 9, 4]],
+      "grid": [
+        "##########      ",
+        "#........#######",
+        "#..............#",
+        "#..............#",
+        "#........#######",
+        "##########      "
+      ],
+      "expected": [
+        "##########      ",
+        "#........##xxxxx",
+        "#.........xxxxxx",
+        "#.........xxxxxx",
+        "#........##xxxxx",
+        "##########      "
+      ]
+    },
+    {
+      "name": "no charger and no robot position leaves the map unfiltered",
+      "pixelSize": 5,
+      "origin": [100, 40],
+      "lines": [[9, 1, 9, 4]],
+      "grid": [
+        "##########      ",
+        "#........#######",
+        "#..............#",
+        "#..............#",
+        "#........#######",
+        "##########      "
+      ],
+      "expected": [
+        "##########      ",
+        "#........#######",
+        "#..............#",
+        "#..............#",
+        "#........#######",
+        "##########      "
+      ]
+    },
+    {
+      "name": "zero-length lines and lines outside the map are ignored",
+      "pixelSize": 5,
+      "origin": [100, 40],
+      "charger": [2, 2],
+      "lines": [[9, 2, 9, 2], [-200, -200, -100, -200], [400, 300, 500, 300]],
+      "grid": [
+        "##########      ",
+        "#........#######",
+        "#..............#",
+        "#..............#",
+        "#........#######",
+        "##########      "
+      ],
+      "expected": [
+        "##########      ",
+        "#........#######",
+        "#..............#",
+        "#..............#",
+        "#........#######",
+        "##########      "
+      ]
+    }
+  ]
+}

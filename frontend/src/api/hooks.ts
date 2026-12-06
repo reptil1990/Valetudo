@@ -26,6 +26,7 @@ import {
     fetchManualControlProperties,
     fetchManualControlState,
     fetchMap,
+    fetchUnfilteredMap,
     fetchMapSegmentationProperties,
     fetchMQTTConfiguration,
     fetchMQTTProperties,
@@ -109,6 +110,8 @@ import {
     fetchValetudoCustomizations,
     sendValetudoCustomizations,
     fetchMapCustomizations,
+    fetchGlassLines,
+    sendGlassLines,
     sendMapCustomizations,
     fetchConsumableProperties,
     sendTimerAction,
@@ -197,6 +200,7 @@ import {
     UpdaterConfiguration,
     ValetudoCustomizations,
     MapCustomizations,
+    GlassLine,
     ValetudoEventInteractionContext,
     ValetudoInformation,
     ValetudoMapAnnotation,
@@ -262,6 +266,8 @@ enum QueryKey {
     RobotProperties = "robot_properties",
     ValetudoCustomizations = "valetudo_customizations",
     MapCustomizations = "map_customizations",
+    GlassLines = "glass_lines",
+    UnfilteredMap = "unfiltered_map",
     CollisionAvoidantNavigation = "collision_avoidant_navigation",
     CarpetSensorMode = "carpet_sensor_mode",
     CarpetSensorModeProperties = "carpet_sensor_mode_properties",
@@ -375,6 +381,15 @@ export const useRobotMapQuery = () => {
     return useQuery({
         queryKey: [QueryKey.Map],
         queryFn: fetchMap,
+
+        staleTime: 1000
+    });
+};
+
+export const useUnfilteredMapQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.UnfilteredMap],
+        queryFn: fetchUnfilteredMap,
 
         staleTime: 1000
     });
@@ -1619,6 +1634,32 @@ export const useMapCustomizationsMutation = () => {
             return sendMapCustomizations(customizations).then(fetchMapCustomizations);
         },
         onError: useOnSettingsChangeError("Map customizations")
+    });
+};
+
+export const useGlassLinesQuery = () => {
+    return useQuery({
+        queryKey: [QueryKey.GlassLines],
+        queryFn: fetchGlassLines,
+
+        staleTime: Infinity,
+    });
+};
+
+export const useGlassLinesMutation = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (lines: Array<GlassLine>) => {
+            return sendGlassLines(lines).then(fetchGlassLines);
+        },
+        onSuccess: async (data) => {
+            queryClient.setQueryData<Array<GlassLine>>([QueryKey.GlassLines], data, {
+                updatedAt: Date.now(),
+            });
+            await queryClient.invalidateQueries({ queryKey: [QueryKey.Map] });
+        },
+        onError: useOnSettingsChangeError("Glass lines")
     });
 };
 

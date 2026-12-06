@@ -191,6 +191,27 @@ class ValetudoRouter {
             }
         });
 
+        this.router.get("/config/customizations/map/glass_lines", (req, res) => {
+            res.json({
+                lines: this.config.get("valetudo").customizations.glassLines ?? []
+            });
+        });
+
+        this.router.put("/config/customizations/map/glass_lines", this.validator, (req, res) => {
+            if (ValetudoRouter.IS_VALID_GLASS_LINES(req.body.lines)) {
+                const valetudoConfig = this.config.get("valetudo");
+                valetudoConfig.customizations.glassLines = req.body.lines.map(l => {
+                    return {x1: l.x1, y1: l.y1, x2: l.x2, y2: l.y2};
+                });
+                this.config.set("valetudo", valetudoConfig);
+                this.robot.refreshMapFilter();
+
+                res.sendStatus(200);
+            } else {
+                res.sendStatus(400);
+            }
+        });
+
         this.router.get("/config/customizations/map", (req, res) => {
             res.json({
                 segmentColors: this.config.get("valetudo").customizations.segmentColors
@@ -333,6 +354,22 @@ class ValetudoRouter {
         };
     }
 
+    static IS_VALID_GLASS_LINES(lines) {
+        return (
+            Array.isArray(lines) &&
+            lines.length <= MAX_GLASS_LINES &&
+            lines.every(line => {
+                return (
+                    line !== null &&
+                    typeof line === "object" &&
+                    ["x1", "y1", "x2", "y2"].every(key => {
+                        return Number.isInteger(line[key]) && line[key] >= 0 && line[key] <= MAX_GLASS_LINE_COORDINATE;
+                    })
+                );
+            })
+        );
+    }
+
     static IS_VALID_SEGMENT_COLORS(segmentColors) {
         return (
             segmentColors !== null &&
@@ -348,6 +385,8 @@ class ValetudoRouter {
 
 const DEFAULT_UIS = ["classic", "glass"];
 const MAX_SEGMENT_COLORS = 200;
+const MAX_GLASS_LINES = 20;
+const MAX_GLASS_LINE_COORDINATE = 100000;
 const SEGMENT_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 const MAGIC_PRIVACY_STRING = "<redacted>";
 const MQTT_CONFIG_PRIVATE_PATHS = [

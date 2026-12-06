@@ -83,7 +83,8 @@
     "valetudo": {
         "customizations": {
             "friendlyName": "",
-            "segmentColors": {}
+            "segmentColors": {},
+            "glassLines": []
         }
     },
     "_version": ""

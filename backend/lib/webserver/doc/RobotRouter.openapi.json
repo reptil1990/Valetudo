@@ -184,6 +184,27 @@
       }
     }
   },
+  "/api/v2/robot/state/map/unfiltered": {
+    "get": {
+      "tags": [
+        "Robot"
+      ],
+      "summary": "Get robot map without the glass line filter",
+      "description": "Retrieve the robot map as the robot reported it, before everything behind glass lines was removed.\n\nNote! If the map is available, trying this out on Swagger will likely **use lots of RAM and hang your\nbrowser tab.**\n",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValetudoMap"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "/api/v2/robot/state/sse": {
     "get": {
       "tags": [

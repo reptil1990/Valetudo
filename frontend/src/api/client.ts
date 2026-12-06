@@ -28,6 +28,7 @@ import {
     ManualControlInteraction,
     ManualControlProperties,
     MapAnnotationsProperties,
+    GlassLine,
     MapCustomizations,
     MapSegmentationActionRequestParameters,
     MapSegmentationProperties,
@@ -204,6 +205,12 @@ export const fetchCapabilities = (): Promise<Capability[]> => {
 
 export const fetchMap = (): Promise<RawMapData> => {
     return valetudoAPI.get<RawMapData>("/robot/state/map").then(({data}) => {
+        return preprocessMap(data);
+    });
+};
+
+export const fetchUnfilteredMap = (): Promise<RawMapData> => {
+    return valetudoAPI.get<RawMapData>("/robot/state/map/unfiltered").then(({data}) => {
         return preprocessMap(data);
     });
 };
@@ -1197,6 +1204,24 @@ export const sendMapCustomizations = async (customizations: MapCustomizations): 
         .then(({status}) => {
             if (status !== 200) {
                 throw new Error("Could not update map customizations");
+            }
+        });
+};
+
+export const fetchGlassLines = async (): Promise<Array<GlassLine>> => {
+    return valetudoAPI
+        .get<{ lines: Array<GlassLine> }>("/valetudo/config/customizations/map/glass_lines")
+        .then(({data}) => {
+            return data.lines;
+        });
+};
+
+export const sendGlassLines = async (lines: Array<GlassLine>): Promise<void> => {
+    return valetudoAPI
+        .put("/valetudo/config/customizations/map/glass_lines", {lines: lines})
+        .then(({status}) => {
+            if (status !== 200) {
+                throw new Error("Could not update glass lines");
             }
         });
 };

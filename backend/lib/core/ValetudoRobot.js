@@ -4,6 +4,7 @@ const AttributeSubscriber = require("../entities/AttributeSubscriber");
 const CallbackAttributeSubscriber = require("../entities/CallbackAttributeSubscriber");
 const entities = require("../entities");
 const ErrorStateValetudoEvent = require("../valetudo_events/events/ErrorStateValetudoEvent");
+const GlassLineMapFilter = require("../utils/GlassLineMapFilter");
 const Logger = require("../Logger");
 const NotImplementedError = require("./NotImplementedError");
 const Semaphore = require("semaphore");
@@ -340,9 +341,23 @@ class ValetudoRobot {
     }
 
     /**
+     * Re-applies the glass lines from the config to the current map and publishes the result
+     *
+     * @public
+     */
+    refreshMapFilter() {
+        this.emitMapUpdated();
+    }
+
+    /**
      * @protected
      */
     emitMapUpdated() {
+        // Filtering here instead of on assignment lets robot implementations finish modifying a freshly assigned map
+        this.state.applyMapFilter(map => {
+            return GlassLineMapFilter.filterMap(map, this.config.get("valetudo")?.customizations?.glassLines);
+        });
+
         this.emitStateUpdated();
 
         this.eventEmitter.emit(ValetudoRobot.EVENTS.MapUpdated);

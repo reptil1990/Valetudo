@@ -58,6 +58,14 @@ class RobotRouter {
             }
         });
 
+        this.router.get("/state/map/unfiltered", async (req, res) => {
+            try {
+                res.json(this.robot.state.unfilteredMap);
+            } catch (err) {
+                res.status(500).send(err.toString());
+            }
+        });
+
         this.router.get("/state/map", async (req, res) => {
             try {
                 res.json(this.robot.state.map);

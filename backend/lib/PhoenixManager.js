@@ -46,6 +46,7 @@ class PhoenixManager {
             if (fs.existsSync(mapPath)) {
                 const mapData = JSON.parse(fs.readFileSync(mapPath, { encoding: "utf-8" }));
                 this.robot.state.map = entities.map.ValetudoMap.DESERIALIZE(mapData);
+                this.robot.refreshMapFilter();
 
                 Logger.info("Successfully rehydrated map after reincarnation");
             }
@@ -101,7 +102,7 @@ class PhoenixManager {
         };
 
         try {
-            fs.writeFileSync(path.join(os.tmpdir(), PhoenixManager.MAP_DUMP_FILENAME), JSON.stringify(this.robot.state.map));
+            fs.writeFileSync(path.join(os.tmpdir(), PhoenixManager.MAP_DUMP_FILENAME), JSON.stringify(this.robot.state.unfilteredMap));
             fs.writeFileSync(path.join(os.tmpdir(), PhoenixManager.EVENTS_DUMP_FILENAME), JSON.stringify(this.valetudoEventStore.getAll()));
         } catch (e) {
             Logger.warn("Failed to persist state for reincarnation.", e);

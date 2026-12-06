@@ -22,6 +22,30 @@ class RobotState extends ContainerEntity {
         this.metaData.version = 1;
     }
 
+    /**
+     * The map as it is handed out. Until the next applyMapFilter() call this is the map that was assigned last.
+     *
+     * @returns {import("../map/ValetudoMap")}
+     */
+    get map() {
+        return this.filteredMap;
+    }
+
+    /**
+     * @param {import("../map/ValetudoMap")} map
+     */
+    set map(map) {
+        this.unfilteredMap = map;
+        this.filteredMap = map;
+    }
+
+    /**
+     * @param {(map: import("../map/ValetudoMap")) => import("../map/ValetudoMap")} filter
+     */
+    applyMapFilter(filter) {
+        this.filteredMap = filter(this.unfilteredMap);
+    }
+
     toJSON() {
         const json = super.toJSON();
         json.map = this.map;

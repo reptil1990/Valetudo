@@ -133,7 +133,8 @@ describe("ValetudoRouter map customizations endpoint", () => {
         assert.strictEqual(res.status, 200);
         assert.deepStrictEqual(settings.valetudo.customizations, {
             friendlyName: "Robo",
-            segmentColors: {"16": "#4f8cff"}
+            segmentColors: {"16": "#4f8cff"},
+            glassLines: []
         });
     });
 });
@@ -172,7 +173,7 @@ describe("Configuration segment colours", () => {
         const config = new Configuration();
 
         assert.strictEqual(fs.existsSync(configPath + ".backup"), false);
-        assert.deepStrictEqual(config.get("valetudo").customizations, {friendlyName: "Robo", segmentColors: {}});
+        assert.deepStrictEqual(config.get("valetudo").customizations, {friendlyName: "Robo", segmentColors: {}, glassLines: []});
     });
 
     it("loads stored segment colours", () => {

@@ -392,6 +392,51 @@
       }
     }
   },
+  "/api/v2/valetudo/config/customizations/map/glass_lines": {
+    "get": {
+      "tags": [
+        "Valetudo"
+      ],
+      "summary": "Get glass lines",
+      "description": "Lines on mirrors, windows and glass doors. Everything the lidar saw behind them is removed from the map.",
+      "responses": {
+        "200": {
+          "description": "Ok",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlassLinesRequestDTO"
+              }
+            }
+          }
+        }
+      }
+    },
+    "put": {
+      "tags": [
+        "Valetudo"
+      ],
+      "summary": "Replace all glass lines",
+      "description": "The current map is filtered again right away.",
+      "requestBody": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GlassLinesRequestDTO"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "$ref": "#/components/responses/200"
+        },
+        "400": {
+          "$ref": "#/components/responses/400"
+        }
+      }
+    }
+  },
   "/api/v2/valetudo/config/customizations/map": {
     "get": {
       "tags": [

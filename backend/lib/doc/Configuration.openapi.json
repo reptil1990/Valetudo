@@ -142,6 +142,61 @@
           },
           "segmentColors": {
             "$ref": "#/components/schemas/SegmentColorsDTO"
+          },
+          "glassLines": {
+            "$ref": "#/components/schemas/GlassLinesDTO"
+          }
+        }
+      },
+      "GlassLineDTO": {
+        "type": "object",
+        "description": "A straight line in map coordinates (cm) on a mirror, window or glass door. Everything behind it is hidden from the map.",
+        "additionalProperties": false,
+        "required": [
+          "x1",
+          "y1",
+          "x2",
+          "y2"
+        ],
+        "properties": {
+          "x1": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "y1": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "x2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "y2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        }
+      },
+      "GlassLinesDTO": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "$ref": "#/components/schemas/GlassLineDTO"
+        }
+      },
+      "GlassLinesRequestDTO": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lines"
+        ],
+        "properties": {
+          "lines": {
+            "$ref": "#/components/schemas/GlassLinesDTO"
           }
         }
       },

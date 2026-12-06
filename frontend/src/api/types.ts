@@ -614,6 +614,13 @@ export type MapCustomizations = {
     segmentColors: Record<string, string>;
 };
 
+export type GlassLine = {
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+};
+
 export type CarpetSensorMode = "off" | "avoid" | "lift" | "detach";
 
 export interface CarpetSensorModePayload {
